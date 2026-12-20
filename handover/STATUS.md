@@ -55,3 +55,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — Three crossfading scores, synthesized local effects and licences, touch HUD and safe areas, settings, controls, clear type, slow flashes, reduced motion, offline cache, share PNG, credits and three levels of instanced prop detail. Built, walked and paused in Chrome without console errors.
 - Changes — Suno showed Out of Credits and disabled creation. Used original 146.88-second Web Audio arrangements and ZzFX effects instead. The service worker starts after opening a run.
 - Next — Milestone 9. Port and run the reference suite, play on desktop and mobile sizes, fix, balance and report limitations.
+
+## 9. Playtests, balance and offline recovery
+
+- Done — Ported the reference suite, simulated 14,350 jobs, exercised all nine job controllers and checked saves, offline play, storage denial, eight doors and neighbour care. Chrome resumed a market job after 62 seconds at both sizes. Added home fishing, palm harvest, food and rain tank use, van remounting and route lines. Fixed mobile layout, overlapping interactions, crew calls, duck following, visibility at the ghat, the lane across the pond and offline cache matching. See [playtest notes](verification.md).
+- Changes — The service worker now also starts after a short wait on the title. A crew call frees the net from hyacinth. Used the baked 74 m east–west width at the landing, preserving the map. The tests use accelerated simulations and Windows browser engines. Some effects and hazards are simplified as recorded above.
+- Next — Published build ready for players. Check sustained performance and touch play on physical Android and iPhone, desktop Safari, warning coverage and hand-played season balance.

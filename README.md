@@ -6,7 +6,9 @@ Your home is in Sahas, a village in Dumuria. Walk past the kitchen to the pond, 
 
 Move with WASD or the arrow keys. Hold Shift to run. Press E to act, F for a second action, Tab for today’s chores and M for the chart. On a phone, turn the screen sideways and use the stick and buttons.
 
-Press J to find the job board at the village gate. Pick a market order, load the van with E and press E again to set off. Steer with A and D. W pedals, S brakes and reverses, and Space rings the bell. The chart lists rides and haat days.
+At the pond steps, press F to feed the fish or cast a net. Hold E to swing and release near the top of the swing. At a coconut palm, choose a ripe bunch and alternate hands when the trunk leans. E lowers the fruit on a rope. F drops it.
+
+Press J to find the job board at the village gate. Pick a market order, load the van with E and press E again to set off. Steer with A and D. W pedals, S brakes and reverses, and Space rings the bell. The van follows the road. Press F to step off and E beside the parked van to get back on. The chart lists rides and haat days.
 
 At the house, choose **Wait until dusk**. Creep toward the lights with the lamp off. Hold E to sweep the jar and press R near a bed to let the fireflies go. At the duck house, pen the flock before midnight. Sleep at home after 21:00 for the morning report.
 
@@ -19,6 +21,10 @@ I’m [Tanzir Rahman](https://tanziro.com/). I make browser games about places a
 ## Development
 
 Run `npm ci`, then `npm run dev` with Node.js 22.12 or later. Use `npm run build` to type-check the code and build the static site in `docs/`. GitHub Pages serves this directory from main. The standalone host runs the Khulna district through the [Open Bengal interface](src/district.d.ts).
+
+## Verification
+
+Run `npm test` for the mission suite, the mock host and the day and night simulations. The [playtest notes](handover/verification.md) explain how to run the browser checks and which devices still need a hands-on pass.
 
 ## Credits
 

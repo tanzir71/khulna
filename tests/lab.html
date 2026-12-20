@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="icon" href="data:," />
+    <base href="/" />
+    <meta name="viewport" content="width=device-width" />
+  </head>
+  <body class="khulna">
+    <canvas></canvas>
+    <main id="district"></main>
+    <div id="controls"></div>
+    <section id="overlay"></section>
+    <a href="https://tanziro.com/" class="mark">tanziro.com</a>
+    <script type="module">
+      import '/src/host/style.css'
+      import '/src/district/ui/pixel.css'
+      import { Game } from '/src/district/game.ts'
+      import { setup } from '/src/district/ui/kit.ts'
+      import { standalone } from '/src/host/standalone.ts'
+      import { offersFor, act } from '/src/district/jobs/run.ts'
+      setup()
+      const s = standalone(),
+        g = new Game()
+      await Promise.all([g.load(s.host), document.fonts.load('700 18px "Anek Bangla"')])
+      g.enter({ lon: 0, lat: 0 }, 'start')
+      const frame = () => {
+        const { scene, camera } = g.render(1)
+        s.host.renderer.render(scene, camera)
+        return { ...s.host.renderer.info.render }
+      }
+      const tick = (n) => {
+        while (n--) {
+          s.state.min += 1 / 60
+          g.step(1 / 60)
+          s.input.hits.clear()
+        }
+      }
+      const go = async (p, m = 490) => {
+        g.p.warp(p)
+        g.today = false
+        g.panel = ''
+        g.target = undefined
+        g.farm.minute = m
+        g.find()
+        g.evening.night = undefined
+        g.evening.tick(0.01)
+        g.find()
+        g.view.lastMinute = -1
+        g.view.view = g.zoom()
+        await g.view.rebuild()
+        g.hud.draw()
+        frame()
+      }
+      Object.assign(window, { s, g, frame, tick, go, offersFor, act, ready: true })
+    </script>
+  </body>
+</html>
