@@ -21,4 +21,11 @@ The baked world in `public/khulna/world` is a derived database of ODbL data. Pub
 - Icons: pixelarticons by Gerrit Halfmann, MIT. Firefly, jar, egg, duck, fish, coconut, sprout, snail, sack, net, van, pot, spray, tide, salt, sun up and bed drawn for this game
 - Models: made for this game with `handover/tools/models` in Blender's Python, no third-party meshes
 - Three.js, MIT
-- Music and sounds: add each one with its licence in milestone 8
+- Music and sounds are detailed below.
+## Game audio
+
+Original arrangements for morning, night and storms use Web Audio, with a 146.88-second six-beat cycle. No music files or external music service are required.
+
+The duck, hen, cricket, frog, van bell, chain, splash, sack, rain, launch horn, market murmur, firefly and picking cues are synthesized with original parameters in [audio.ts](../src/host/audio.ts) using [ZzFX 1.4.0 by Frank Force](https://github.com/KilledByAPixel/ZzFX), MIT. Each uses the [ZzFX licence](../public/khulna/licences/zzfx.txt). No recorded samples are used.
+
+[Font, icon, Three.js and sound licences](../public/khulna/licences/) are included with the static game.

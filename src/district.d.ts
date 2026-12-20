@@ -12,6 +12,7 @@ export type Season = 'winter' | 'spring' | 'monsoon' | 'autumn';   // the same f
 
 /** What the host lends the district. The district never makes its own renderer, loop, wallet, clock or storage. */
 export interface Host {
+  readonly options?:{slow:boolean,reduced:boolean,keys:Record<string,string>}
   readonly flags?: {barJobs?:boolean}
   readonly outfit?:(name:'khulna-farmer'|'khulna-night'|null)=>void
   readonly renderer: THREE.WebGLRenderer;   // one renderer for the whole game. three 0.187.0 on both sides
@@ -51,7 +52,7 @@ export type HostEvent =
   | 'name:marked' | 'name:lost'              // the good name. Lost means barred from Khulna jobs, see 07-joining-open-bengal.md
   | 'farm:report'                            // data: what the homestead did while the player was away, for the host's logbook
   | 'card:new'                               // data: { place, pattern }. A new firefly card, kept across runs
-  | 'host:save' | 'host:pause' | 'host:resume';
+  | 'audio:cue' | 'audio:mood' | 'host:save' | 'host:pause' | 'host:resume';
 
 /** A way in or out of the district: at the edge of its map, or a station in Khulna city. */
 export interface Door { id: string; kind: 'road' | 'rail' | 'water'; at: LonLat; game: [number, number]; to: string }

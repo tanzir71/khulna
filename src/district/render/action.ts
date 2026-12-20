@@ -5,7 +5,7 @@ import {Storm} from './storm'
 export class Props {
  pool=new Map<string,T.Group>();loading=new Set<string>()
  inst=new Map<string,T.InstancedMesh[]>()
- d=new T.Object3D()
+ matrix=new T.Matrix4();d=new T.Object3D()
  storm:Storm
  constructor(public view:View){this.storm=new Storm(this)}
  begin(){for(const o of this.pool.values())o.visible=false;for(const all of this.inst.values())for(const m of all)m.count=0}
@@ -38,7 +38,7 @@ export class Props {
  return
  }
  const d=this.d;d.position.set(x,y,z);d.scale.setScalar(s);d.rotation.y=ry;d.updateMatrix()
- for(const im of all){if(im.count>=160)continue;im.setMatrixAt(im.count++,d.matrix.clone().multiply(im.userData.basis));im.instanceMatrix.needsUpdate=true}
+ for(const im of all){if(im.count>=160)continue;im.setMatrixAt(im.count++,this.matrix.copy(d.matrix).multiply(im.userData.basis));im.instanceMatrix.needsUpdate=true}
  }
  draw(){
  this.begin();this.storm.draw();this.view.g.work.round.draw(this)

@@ -6,6 +6,12 @@ Your home is in Sahas, a village in Dumuria. Walk past the kitchen to the pond, 
 
 Move with WASD or the arrow keys. Hold Shift to run. Press E to act, F for a second action, Tab for today’s chores and M for the chart. On a phone, turn the screen sideways and use the stick and buttons.
 
+Press J to find the job board at the village gate. Pick a market order, load the van with E and press E again to set off. Steer with A and D. W pedals, S brakes and reverses, and Space rings the bell. The chart lists rides and haat days.
+
+At the house, choose **Wait until dusk**. Creep toward the lights with the lamp off. Hold E to sweep the jar and press R near a bed to let the fireflies go. At the duck house, pen the flock before midnight. Sleep at home after 21:00 for the morning report.
+
+Each season lasts six game days. Beyond the farm you can climb palms, fish, walk ducks home, help repair an embankment or row from a river landing. The game saves in this browser. Pause to export a save or a PNG of your run. You can play offline once the background download finishes.
+
 ## About me
 
 I’m [Tanzir Rahman](https://tanziro.com/). I make browser games about places and everyday work in Bangladesh. Jonaki takes its name from the Bangla word for firefly. The small stretch of ground between a pond and a vegetable bed is at the heart of this game. You cross it with water in the morning and a jar of fireflies after dark.

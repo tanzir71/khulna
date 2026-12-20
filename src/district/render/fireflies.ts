@@ -22,7 +22,7 @@ export function fireflies(view:View){
  if(!s)return
  const radius=e.lamp?3.5:jarLight(s)
  U.uSL.value.set(view.g.p.x,view.g.p.z,0,radius?(e.lamp?1:.32):0);U.uSLr.value=radius||1
- u.t.value=s.t;u.alpha.value=s.twists.includes('moon')?.6:1
+ u.t.value=s.t*(s.slow?.5:1);u.alpha.value=s.twists.includes('moon')?.6:1
  const b=PATTERNS[s.pattern as keyof typeof PATTERNS]||PATTERNS.single
  for(let i=0;i<4;i++)u.bursts.value[i].set(b[i]?.[0]||0,b[i]?.[1]||0)
  let n=0

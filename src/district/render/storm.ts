@@ -16,7 +16,7 @@ export class Storm {
  draw(){
  const a=this.props,{g,w,elapsed}=a.view,b=g.work.breach
  this.water.visible=b.active
- this.rain.visible=b.active||g.work.twists.includes('rain')
+ this.rain.visible=!g.host.options?.reduced&&(b.active||g.work.twists.includes('rain'))
  this.rain.position.set(g.p.x-1.5*(elapsed%1),g.work.twists.includes('wind')?-(elapsed*24%12):-(elapsed*16%10),g.p.z)
  if(g.run.job?.type!=='bandh')return
  const D=b.data, [x,z]=D.breach,[u,v]=D.pit,[dx,dz]=D.river,ry=Math.atan2(dx,dz)

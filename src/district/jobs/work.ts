@@ -85,7 +85,7 @@ export class Work {
  }else if(s.kind==='cast'&&this.near&&!g.panel){
  if(i.held('act'))this.holding+=dt
  else if(this.holding>0){
- const net=cast(this.holding,r.tools.net);this.holding=0;this.netTime=1.2;this.netSize=net.radius
+ const net=cast(this.holding,r.tools.net);this.holding=0;g.host.events.emit("audio:cue","splash");this.netTime=1.2;this.netSize=net.radius
  const kg=+(net.open*net.radius*(this.twists.includes('hyacinth')?.8:this.twists.includes('gasping')?2:1.5)).toFixed(1)
  r.stageProgress+=kg;g.note(kg+' kg kept · small fish back');p.pose=.65
  if(r.stageProgress>=s.p.kg)this.next()

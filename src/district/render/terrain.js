@@ -1,3 +1,4 @@
+import {batch} from './detail'
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BIOME, WATER, MOOD, FIREFLY, U, C, propMat, grade, waterMaterial, heightAt } from './look.js';
@@ -22,7 +23,7 @@ export async function terrain(world,load,S){
   { // ground: 2 m facets
     const g = new THREE.PlaneGeometry(size, size, n - 1, n - 1).rotateX(-Math.PI / 2).translate(S.x, 0, S.z), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (hash(p.getX(i),p.getZ(i),1) - .5) * .9, z = p.getZ(i) + (hash(p.getX(i),p.getZ(i),2) - .5) * .9, s = w.edge(x, z), b = w.ground(x, z); p.setXYZ(i, x, w.height(x, z), z); c.copy(s > 0 ? bed : biome[b] || biome[1]); if (s <= 0) c.lerp(sand, (1 - step(0, 3, -s)) * .55); if (s > -.8 && s < 1) c.lerp(wet, .5); if (Math.abs(x - home.yard.at[0]) < home.yard.w / 2 && Math.abs(z - home.yard.at[1]) < home.yard.d / 2) c.copy(yardC); c.multiplyScalar(.95 + .1 * hash(x,z,3)); col.set([c.r, c.g, c.b], i * 3); }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, grade(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))); m.receiveShadow = true; m.castShadow = true; scene.add(m); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, grade(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))); m.receiveShadow = true; m.castShadow = false; scene.add(m); }
   { // water, coloured by place
     const sd = new Float32Array(n * n); for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) sd[r * n + c] = w.edge(ox + c * 2, oz + r * 2); const tex = (d, k, f) => { const x = new THREE.DataTexture(d, k, k, f, THREE.FloatType); x.minFilter = x.magFilter = S.floatLinear ? THREE.LinearFilter: THREE.NearestFilter; x.needsUpdate = true; return x; };
     const [hex, clear] = WATER[S.water || { home: 'pond', polder: 'river', beel: 'beel', city: 'city', forest: 'creek' }[w.near.kind] || 'gher'], k = C(hex), tint = new Float32Array(16).map((_, i) => [k.r, k.g, k.b, 1][i % 4]), g = new THREE.PlaneGeometry(size, size, Math.round(size/3), Math.round(size/3)).rotateX(-Math.PI / 2);
@@ -67,7 +68,7 @@ export async function terrain(world,load,S){
   if(inFrame(home.origin[0],home.origin[1],-70)){
     const F=S.farm
     for(let i=0;i<F.hens.n;i++)put(i===0?'rooster':'hen',home.coop.at[0]+(hash(i,27)-.5)*6,home.coop.at[1]+2+hash(i,19)*3,i*2,1.5)
-    for(let i=0;i<F.ducks.n;i++){const p=F.ducks.out?home.pond.at:home.duckhouse.at;put('duck',p[0]+(hash(i,73)-.5)*(F.ducks.out?18:4),p[1]+(hash(i,82)-.5)*(F.ducks.out?12:2),i*1.8,1.6,F.ducks.out?0:null)}
+    for(let i=0;i<F.ducks.n&&!S.follow;i++){const p=F.ducks.out?home.pond.at:home.duckhouse.at;put('duck',p[0]+(hash(i,73)-.5)*(F.ducks.out?18:4),p[1]+(hash(i,82)-.5)*(F.ducks.out?12:2),i*1.8,1.6,F.ducks.out?0:null)}
     if(S.night)for(const b of F.beds)if(b.crop&&!b.sprayed)put('apple_snail',b.at[0],b.at[1]+1,0,1.7,w.height(...b.at)+.22)
   }
   // ---------- the working parts of the places in view
@@ -81,7 +82,11 @@ export async function terrain(world,load,S){
     if (p.ghat && vis(p.ghat.at)) put('ghat_steps', p.ghat.at[0], p.ghat.at[1], 0, 1, 0);
   }
   for (const [k, x, z, ry = 0, s = 1, y = null] of S.props || []) put(k, S.x + x, S.z + z, ry * rad, s, y === null ? Math.max(w.height(S.x + x, S.z + z), w.edge(S.x + x, S.z + z) > 0 && !stone ? 0 : -9) : y);
-  await Promise.all(Object.keys(inst).map(load)); const d = new THREE.Object3D(), tc = new THREE.Color(); for (const [k, list] of Object.entries(inst)) (await load(k)).traverse((o) => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, propMat, list.length); im.castShadow = im.receiveShadow = true; im.frustumCulled = true; list.forEach(([x, y, z, ry, s, tint, xyz], i) => { d.position.set(x, y, z); d.rotation.set(0, ry, 0); if (xyz) d.scale.set(...xyz); else d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i, d.matrix.clone().multiply(o.matrixWorld)); if (tint) im.setColorAt(i, tc.set(tint).multiplyScalar(.94 + .12 * hash(i, 7))); }); scene.add(im); });
+  await Promise.all(Object.keys(inst).map(load))
+  for (const [k,list] of Object.entries(inst)){
+    const model=await load(k)
+    model.traverse(o=>{if(o.isMesh)batch(scene,o,list,S.x,S.z,S.view)})
+  }
 return {scene,w}
 }
 export function release(group) {

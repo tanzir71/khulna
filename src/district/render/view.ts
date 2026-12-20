@@ -50,7 +50,7 @@ export class View {
  const {p,world,farm,host}=this.g,x=Math.round(p.x/6)*6,z=Math.round(p.z/6)*6
  const width=Math.max(180,Math.ceil((this.view*(Math.min(3,innerWidth/innerHeight)+1)+64)/12)*12)
  try{
- const {scene,w}=await terrain(world,this.load,{x,z,width,farm,tank:!!this.g.run.tools.tank,van:!this.g.travel.riding,trail:true,night:this.g.evening.dark,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
+ const {scene,w}=await terrain(world,this.load,{x,z,width,view:this.view,follow:this.g.evening.flock,farm,tank:!!this.g.run.tools.tank,van:!this.g.travel.riding,trail:true,night:this.g.evening.dark,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
  if(this.land){this.scene.remove(this.land);release(this.land)}
  this.land=scene;this.scene.add(scene);this.w=w;this.focusX=x;this.focusZ=z
  this.lean()
@@ -82,7 +82,7 @@ export class View {
  const texel=116/L.shadow.mapSize.x,cx=Math.round(x/texel)*texel,cz=Math.round(z/texel)*texel
  L.position.set(cx+M.dir[0]*160,M.dir[1]*160,cz+M.dir[2]*160);L.target.position.set(cx,0,cz)
  U.uFocus.value.set(x,0,z);U.uFogC.value.set(M.fog);if(mode==="fogm")U.uFog.value.set(16,40);else U.uFog.value.set(this.view*1.7,this.view*3)
- U.uTint.value.fromArray(M.tint);U.uTime.value=this.elapsed
+ U.uTint.value.fromArray(M.tint);U.uTime.value=this.g.host.options?.reduced?0:this.elapsed
  ;(this.scene.background as T.Color).set(M.fog)
  const u=this.land!.userData.water.uniforms
  u.uSun.value.fromArray(M.dir).normalize();u.uSunC.value.copy(L.color).multiplyScalar(M.sunI/2.7);u.uHemi.value.copy(H.color).multiplyScalar(M.hemiI/1.75)
@@ -99,7 +99,7 @@ export class View {
  j.torso.rotation.x=.5*bend
  j.glass.visible=!!this.g.evening.night;j.arm_r.rotation.x=j.glass.visible?-1:j.arm_r.rotation.x;this.jar.visible=!!this.g.water&&!j.glass.visible
  this.props.draw();const goal=this.g.zoom()
- this.view+=(goal-this.view)*.08;this.floor+=(Math.max(0,base)+(this.g.work.busy?this.g.run.sim.y*.7:0)-this.floor)*.12
+ this.view+=(goal-this.view)*(this.g.host.options?.reduced?1:.08);this.floor+=(Math.max(0,base)+(this.g.work.busy?this.g.run.sim.y*.7:0)-this.floor)*.12
  const hh=this.view/2,hw=hh*Math.min(3,innerWidth/innerHeight),cx=x+this.leanX,cz=z+this.leanZ
  cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()
  cam.position.set(cx+208,this.floor+208,cz+208);cam.lookAt(cx,this.floor,cz)

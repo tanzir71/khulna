@@ -1,5 +1,5 @@
 interface Fly{x:number;z:number;y:number;hx:number;hz:number;r:number;period:number;phase:number;dark:number;caught:boolean;c:number}
-export type Night=ReturnType<typeof newNight>&{redShade?:boolean}
+export type Night=ReturnType<typeof newNight>&{redShade?:boolean,slow?:boolean}
 type Options={seed:string,corners:{at:number[],r:number,kind:string}[],beds:{at:number[]}[],density:number|number[],capacity?:number,twists?:string[],pattern?:string,card?:number[]|null,target?:number,sessionS?:number}
 // The night walk. Fireflies flash in the dark corners of a field; you catch them in a glass jar and carry them to the beds,
 // where they breed and their young eat the snails. Plain data, no Three.js. The question: one more corner, or to the beds before they tire?
@@ -25,7 +25,7 @@ export function newNight({ seed, corners, beds, density, capacity = NIGHT.jar, t
 /** Is this firefly lit at time t? Patterns are lists of [start, length] inside one period. */
 export function lit(S:Night, f:Fly, t = S.t) {
   if (f.caught || f.dark > 0) return false; if (S.twists.includes('rain') && t < S.sessionS * 0.3) return false;
-  const p = PATTERNS[S.pattern as keyof typeof PATTERNS] || PATTERNS.single, u = (t + f.phase) % f.period; return p.some(([a, l]) => u >= a && u < a + l);
+  const p = PATTERNS[S.pattern as keyof typeof PATTERNS] || PATTERNS.single, u = (t * (S.slow?.5:1) + f.phase) % f.period; return p.some(([a, l]) => u >= a && u < a + l);
 }
 const glowAgo = (S:Night, f:Fly) => { for (let k = 0; k <= NIGHT.afterglowS + 0.01; k += 0.05) if (lit(S, f, S.t - k)) return k; return 99; };
 /** How far the jar lights the ground around you, in metres. */

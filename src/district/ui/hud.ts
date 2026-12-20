@@ -36,12 +36,12 @@ export class Hud{
  return g.bridge.menu()||g.work.modal()||g.evening.modal()
  }
  draw(){
- const g=this.g,{p,farm:f,host}=g,w=g.view.w,pl=g.place,phone=innerWidth<=900||innerHeight<560
+ const g=this.g,{p,farm:f,host}=g,w=g.view.w,pl=g.place,phone=innerWidth<=900||innerHeight<560||matchMedia("(pointer:coarse)").matches
  const l=label(f.season)+' · '+time(f.minute)
  const e=g.evening,j=e.jar
  const note=p.blocked||(p.wet>1?'Swimming':p.wet?'Wading':g.bed?'Bed '+g.bed.id:'Tk '+host.wallet.money())
  this.slot('corners',place(pl.en,l,phone?'':pl.bn)+score(g.score,g.streak)+state({meters:[host.needs.get().energy,g.water/(1+g.run.tools.bhar),1-g.travel.damage/CARE.vanHits],v:j?j.n+'/'+j.cap:g.water*BED.kolshiL,unit:j?'in jar':'L · kolshi',gauge:j?['jar',j.n/j.cap,'#E6F07A']:['water',g.water,C.sky],note})+
- '<nav class="row g4">'+button('today','Today','ink')+button('chart','M','ink','map')+button('jobs','J','ink')+button('pause','II','ink')+(e.dark?button('lamp',e.lamp?'Light off':'Lamp','ink'):'')+'</nav>'+
+ '<nav class="row g4">'+button('today','Today','ink')+button('chart','M','ink','map')+button('jobs','J','ink')+button('pause','','ink','pause')+(phone?button('bell','','ink','whistle'):'')+(e.dark?button('lamp',e.lamp?'Light off':'Lamp','ink'):'')+'</nav>'+
  (e.atHome&&!phone?'<div class="lights">'+panel('ink',[1,6],title(e.last,'ff')+body('fireflies · '+(e.last-e.before>=0?'+':'')+(e.last-e.before)))+'</div>':'')+
  (e.warn?'<div class="warning">'+panel('red',[2,6],body(e.warn))+'</div>':''))
  const target=g.target
@@ -60,5 +60,8 @@ export class Hud{
  if(phone)for(const key of ['act','second']){const el=document.querySelector('[data-hold="'+key+'"]');if(el)el.textContent=key==='act'?g.a:g.b}
  this.slot('modal',this.modal())
  this.root.classList.toggle('open',!!g.panel)
+ this.root.classList.toggle('climb',g.work.busy)
+ this.root.classList.toggle('night',!!j)
+ this.root.classList.toggle('breach',g.work.breach.active)
  }
 }

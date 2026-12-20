@@ -20,6 +20,7 @@ export class BreachJob{
  const dx=p.x-b.breach[0],dz=p.z-b.breach[1],r=Math.hypot(dx,dz)
  if(r<10&&r>2&&S.area>0){const push=dt*(w.twists.includes('current')?.65:.3);p.x-=dx/r*push;p.z-=dz/r*push}
  const e=stepBreach(S,dt,{x:p.x,z:p.z,fill:!g.panel&&fill&&i.held('act'),place:i.pressed('act'),lift:!g.panel&&atFry&&i.held('act'),herd:high&&i.pressed('act')?S.ducks.left:0})
+ if(e.filled)g.host.events.emit("audio:cue","sack")
  if(e.second)g.note('Second crack · split the sacks')
  if(e.fry)g.note('Fry lifted')
  if(e.ducks)g.note(e.ducks+' ducks safe')

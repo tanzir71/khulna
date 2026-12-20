@@ -73,10 +73,11 @@ export class Evening {
  this.sweep-=dt
  if(p.wet>1&&s.jar.n)spill(s)
  const sweep=this.sweep<=0&&host.input.held('act')&&!g.panel&&p.wet<=1
- const prior=s.tired
+ s.slow=host.options?.slow;const prior=s.tired
  const ev=stepNight(s,dt,{x:p.x,z:p.z,speed:p.speed,lamp:this.lamp,sweep,release:this.release,still:p.speed<.04})
  this.release=false
  if(sweep){this.sweep=NIGHT.sweepS;p.pose=.65}
+ if(ev.caught)host.events.emit("audio:cue","catch")
  if(ev.caught&&this.atHome){
  const bed=f.beds.filter(b=>b.crop&&!b.crop.gone).sort((a,b)=>p.distance(a.at)-p.distance(b.at))[0]
  if(bed)g.guide(bed.at,'R · Let go')

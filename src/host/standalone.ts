@@ -9,7 +9,7 @@ export function standalone(){
  const events=new EventTarget(), state={min:360,money:800,phase:.37,season:'monsoon' as Season,needs:{energy:1,fuel:1},paused:false}
  const input=new Controls(),year:Season[]=['winter','spring','monsoon','autumn']
  const host:Host={
- renderer,uiRoot:document.querySelector('#district')!,input,lang:'en',
+ renderer,options:{slow:false,reduced:false,keys:{}},uiRoot:document.querySelector('#district')!,input,lang:'en',
  assets:{url:path=>new URL('./'+path,document.baseURI).href},
  clock:{now:()=>state.min,advance:n=>{state.min+=n},tidePhase:()=>state.phase,season:()=>year[(year.indexOf(state.season)+Math.floor(state.min/8640))%4]},
  wallet:{money:()=>state.money,add:n=>{state.money+=n},spend:n=>{if(n<0||n>state.money)return false;state.money-=n;return true}},

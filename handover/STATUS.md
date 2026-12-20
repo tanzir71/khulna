@@ -49,3 +49,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — District contract, ground-id mask for synchronous contains, eight exits, game-minute catch-up with neighbour care, safe position, outfit callback, wallet and host flag for a three-day bar. Built, walked and opened the exit list in Chrome without console errors.
 - Changes — The mask is a packed copy of the baked ground flags. The standalone exit offers immediate return or a three-day trip. Host additions are optional.
 - Next — Sound, phone, offline use, accessibility, detail levels and credits.
+
+## 8. Sound, phone and finish
+
+- Done — Three crossfading scores, synthesized local effects and licences, touch HUD and safe areas, settings, controls, clear type, slow flashes, reduced motion, offline cache, share PNG, credits and three levels of instanced prop detail. Built, walked and paused in Chrome without console errors.
+- Changes — Suno showed Out of Credits and disabled creation. Used original 146.88-second Web Audio arrangements and ZzFX effects instead. The service worker starts after opening a run.
+- Next — Milestone 9. Port and run the reference suite, play on desktop and mobile sizes, fix, balance and report limitations.

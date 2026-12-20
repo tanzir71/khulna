@@ -27,7 +27,7 @@ export class Game implements DistrictModule {
  home!:Place['home'];place!:Place;hud!:Hud
  bridge=new Bridge(this);river=new River(this);work=new Work(this);travel=new Travel(this);p=new Walker();view=new View(this)
  who='woman';seed='jonaki-4821';water=0;source='pond'
- clock=0;panel='';message='';noticeS=0;today=innerWidth>900&&innerHeight>610
+ clock=0;panel='';message='';noticeS=0;ambience=0;today=innerWidth>900&&innerHeight>610
  bed?:Bed;target?:Point;destination='';a='Today';b='Store';nextUi=0
  structures:{at:Point,w:number,d:number}[]=[]
  async load(host:Host){
@@ -75,6 +75,15 @@ export class Game implements DistrictModule {
  }
  step(dt:number){
  const {host,farm:f,p}=this,input=host.input
+ this.ambience-=dt
+ if(this.ambience<=0){
+ this.ambience=2
+ host.events.emit('audio:mood',this.work.breach.active||this.work.twists.includes('rain')?2:this.evening.dark?1:0)
+ if(this.work.market)host.events.emit('audio:cue','market')
+ else if(this.travel.riding&&!this.travel.bus)host.events.emit('audio:cue','chain')
+ else if(this.river.boat&&Math.floor(this.clock)%19<2)host.events.emit('audio:cue','horn')
+ else if(this.evening.birds)host.events.emit('audio:cue',f.ducks.out?'duck':'hen')
+ }
  this.bridge.tick();this.noticeS-=dt
  const elapsed=Math.floor(host.clock.now())-this.clock
  if(elapsed>0){
@@ -105,6 +114,8 @@ export class Game implements DistrictModule {
  if(k==='guide'&&id==='ghat'){this.guide(this.place.ghat.at,this.place.ghat.en);return}
  if(k==='guide'&&id==='album'){this.guide(this.place.jonaki.at,'Firefly card');return}
  if(this.bridge.action(k,id))return
+ if(k==='bell')this.host.events.emit('audio:cue',this.travel.riding?'bell':'duck')
+ if(k==='ducks'||k==='eggs')this.host.events.emit('audio:cue',k==='ducks'?'duck':'hen')
  if(this.work.handle(k,id))return
  if(this.evening.handle(k))return
  if(k==='today'){this.today=!this.today;this.panel='';return}
@@ -136,11 +147,11 @@ export class Game implements DistrictModule {
  if(k==='pick'){
  const got=act.harvest(f,b.id)
  if(!got)return
- this.score+=Math.round(got.n*10);this.note('Picked '+got.n+' '+got.unit+' · '+label(got.k));this.guide(h.pond.ghat,'Fill the kolshi')
+ host.events.emit("audio:cue","pick");this.score+=Math.round(got.n*10);this.note('Picked '+got.n+' '+got.unit+' · '+label(got.k));this.guide(h.pond.ghat,'Fill the kolshi')
  }else if(k==='water'){
  if(!this.water)return this.guide(h.pond.ghat,'Fill the kolshi')
  if(!act.water(f,b.id,this.source))return this.note('Pond too low')
- this.water--;this.note('Watered bed '+b.id);this.target=undefined
+ host.events.emit("audio:cue","splash");this.water--;this.note('Watered bed '+b.id);this.target=undefined
  }else if(k==='weed'){act.weed(f,b.id);this.note('Weeds cleared')}
  else if(k==='sow'){
  if(!CROPS[id]||!(this.work.seeds>0?this.work.seeds--:host.wallet.spend(SEED.price,'Seed')))return this.note('Need Tk '+SEED.price)
