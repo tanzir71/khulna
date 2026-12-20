@@ -12,6 +12,8 @@ export type Season = 'winter' | 'spring' | 'monsoon' | 'autumn';   // the same f
 
 /** What the host lends the district. The district never makes its own renderer, loop, wallet, clock or storage. */
 export interface Host {
+  readonly flags?: {barJobs?:boolean}
+  readonly outfit?:(name:'khulna-farmer'|'khulna-night'|null)=>void
   readonly renderer: THREE.WebGLRenderer;   // one renderer for the whole game. three 0.187.0 on both sides
   readonly uiRoot: HTMLElement;             // an empty layer above the canvas. The host keeps the tanziro.com mark above it
   readonly clock: {

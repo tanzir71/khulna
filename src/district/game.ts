@@ -14,6 +14,7 @@ import {bindWallet} from './jobs/wallet'
 import {Travel} from './sim/travel'
 import {CARE} from './tuning'
 import {River} from './sim/river'
+import {Bridge} from './host-bridge'
 export class Game implements DistrictModule {
  readonly id='khulna' as const
  readonly name={en:'Khulna',bn:'খুলনা'} as const
@@ -24,7 +25,7 @@ export class Game implements DistrictModule {
  get score(){return this.run.score} set score(n:number){this.run.score=n}
  get streak(){return this.run.streak}
  home!:Place['home'];place!:Place;hud!:Hud
- river=new River(this);work=new Work(this);travel=new Travel(this);p=new Walker();view=new View(this)
+ bridge=new Bridge(this);river=new River(this);work=new Work(this);travel=new Travel(this);p=new Walker();view=new View(this)
  who='woman';seed='jonaki-4821';water=0;source='pond'
  clock=0;panel='';message='';noticeS=0;today=innerWidth>900&&innerHeight>610
  bed?:Bed;target?:Point;destination='';a='Today';b='Store';nextUi=0
@@ -44,15 +45,16 @@ export class Game implements DistrictModule {
  this.river.routes=await (await fetch(host.assets.url('khulna/world/rivers.json'))).json()
  this.farm.minute=this.run.minute=this.clock%1440
  this.hud=new Hud(this)
- await this.view.init()
+ await Promise.all([this.bridge.init(),this.view.init()])
  host.events.emit('district:ready')
  }
- enter(at:LonLat,from:string){if(from!=='start')this.p.warp(this.world.geo.toGame(at.lon,at.lat));this.hud.draw()}
- contains(at:LonLat){const [x,z]=this.world.geo.toGame(at.lon,at.lat);return !this.view.w.out(x,z)}
- save(){const {p,water,source,run,who,seed,target,destination}=this;return {boat:this.river.boat,p,water,source,run,who,seed,target,destination,work:this.work.save(),travel:this.travel.save(),evening:this.evening.save()}}
- restore(data:unknown){const {p,evening,work,travel,boat,...rest}=data as ReturnType<Game['save']>;this.river.boat=!!boat;Object.assign(this,rest);Object.assign(this.evening,evening);Object.assign(this.p,p);Object.assign(this.travel,travel);Object.assign(this.work,work);bindWallet(this.run,this.host.wallet)
+ enter(at:LonLat,from:string){this.bridge.enter(at,from);this.hud.draw()}
+ contains(at:LonLat){return this.bridge.contains(at)}
+ save(){const {p,water,source,run,who,seed,target,destination}=this;const [lon,lat]=this.world.geo.toLonLat(p.x,p.z)
+ return {safePose:{lon,lat},bridge:{leftAt:this.bridge.leftAt,barredUntil:this.bridge.barredUntil},boat:this.river.boat,p,water,source,run,who,seed,target,destination,work:this.work.save(),travel:this.travel.save(),evening:this.evening.save()}}
+ restore(data:unknown){const {p,evening,work,travel,boat,bridge,safePose,...rest}=data as ReturnType<Game['save']>;Object.assign(this.bridge,bridge);this.river.boat=!!boat;Object.assign(this,rest);Object.assign(this.evening,evening);Object.assign(this.p,p);Object.assign(this.travel,travel);Object.assign(this.work,work);bindWallet(this.run,this.host.wallet)
  if(this.travel.riding)this.travel.load();this.find();this.view.dirty=true}
- leave(){const [lon,lat]=this.world.geo.toLonLat(this.p.x,this.p.z);return {lon,lat}}
+ leave(){return this.bridge.leave()}
  dispose(){this.view.dispose();this.host.uiRoot.replaceChildren()}
  render(alpha:number){return this.view.draw(alpha)}
  zoom():number{if(this.river.boat)return VIEW.riverM;if(this.place.kind==="city"&&!this.work.near)return VIEW.townM;if(this.travel.riding)return VIEW.roadM+Math.abs(this.travel.speed);if(this.work.round.active)return VIEW.seineM;if(this.work.breach.active)return VIEW.bedM;if(this.work.busy)return VIEW.climbM;if(this.work.near)return VIEW.workM;return this.panel==='bed'?VIEW.bedM:this.evening.dark?VIEW.nightM:VIEW.homeM}
@@ -69,11 +71,11 @@ export class Game implements DistrictModule {
  const st=this.bed?cropState(this.bed):''
  this.a=st==='ready'||st==='overgrown'?'Pick':this.bed?'Bed':this.canFill?'Fill kolshi':'Today'
  this.b=this.bed?(this.water?'Water':'Inspect'):'Store'
- this.evening.prompts();this.work.prompts();if(this.river.boat||this.river.ghat)this.a=this.river.boat?"Land":"Hire Tk 40"
+ this.evening.prompts();this.work.prompts();if(this.river.boat||this.river.ghat)this.a=this.river.boat?"Land":"Hire Tk 40";if(this.bridge.near)this.a="Leave"
  }
  step(dt:number){
  const {host,farm:f,p}=this,input=host.input
- this.noticeS-=dt
+ this.bridge.tick();this.noticeS-=dt
  const elapsed=Math.floor(host.clock.now())-this.clock
  if(elapsed>0){
  this.clock+=elapsed
@@ -99,9 +101,10 @@ export class Game implements DistrictModule {
  this.nextUi=0
  const [k,id]=key.split('/')
  if(k==='close'||(k==='pause'&&this.panel)){this.panel='';return}
- if(k==='act'&&!this.panel&&(this.river.boat||this.river.ghat)){this.river.hire();return}
+ if(k==='act'&&!this.bridge.near&&!this.panel&&(this.river.boat||this.river.ghat)){this.river.hire();return}
  if(k==='guide'&&id==='ghat'){this.guide(this.place.ghat.at,this.place.ghat.en);return}
  if(k==='guide'&&id==='album'){this.guide(this.place.jonaki.at,'Firefly card');return}
+ if(this.bridge.action(k,id))return
  if(this.work.handle(k,id))return
  if(this.evening.handle(k))return
  if(k==='today'){this.today=!this.today;this.panel='';return}

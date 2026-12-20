@@ -63,7 +63,7 @@ export class Work {
  this.cargo={};g.target=undefined;g.panel='';g.note(mark?'A mark lost · '+r.lives+' left':'Job ended');g.view.dirty=true
  g.host.events.emit('job:failed',{title:jobTitle(j)})
  if(mark)g.host.events.emit('name:marked',r.lives)
- if(!ok)g.host.events.emit('name:lost',summary(r,Math.floor(g.host.clock.now())))
+ if(!ok&&!g.bridge.lost())g.host.events.emit('name:lost',summary(r,Math.floor(g.host.clock.now())))
  g.host.events.emit('host:save')
  }
  tick(dt:number){
@@ -171,7 +171,7 @@ export class Work {
  if(k==='second'){g.panel=g.panel?'':'tasks';return true}
  if(k==='rescue'){this.breach.guide(id);return true}
  }
- if(k==='jobs'){
+ if(k==='jobs'){if(g.bridge.barred)return true;
  if(r.job)g.panel='job'
  else if(!this.board){g.guide(g.place.board,g.place.en+' board');g.today=false}
  else{this.refresh();g.panel='jobs';g.today=false}

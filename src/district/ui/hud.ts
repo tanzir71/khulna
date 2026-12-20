@@ -33,7 +33,7 @@ export class Hud{
  }
  if(g.panel==='store')return card('Store',title('Tk '+g.host.wallet.money(),'teal')+Object.entries(f.store).filter(([k,v])=>v>0&&!k.startsWith('clean_')).map(([k,v])=>'<div class="row sp">'+title(label(k))+title(v)+'</div>').join(''))
  if(g.panel==='chart')return g.travel.chart()
- return g.work.modal()||g.evening.modal()
+ return g.bridge.menu()||g.work.modal()||g.evening.modal()
  }
  draw(){
  const g=this.g,{p,farm:f,host}=g,w=g.view.w,pl=g.place,phone=innerWidth<=900||innerHeight<560

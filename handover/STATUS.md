@@ -43,3 +43,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — 17 destinations, all four seasons and all nine job types, motor upgrades, diesel, dingi hire, current, river traffic, Khulna stations, district-wide patterns and card collection. Built and walked in spring, opened chart in Chrome without console errors.
 - Changes — Kept baked coordinates even where the Nalian card sits nearer the village board than its river landing. Trips by road or bus are possible to every board. Twists use simple effects, with some hazards represented by the skill timing or outcome.
 - Next — Doors, neighbour care and Open Bengal integration.
+
+## 7. Ready for Open Bengal
+
+- Done — District contract, ground-id mask for synchronous contains, eight exits, game-minute catch-up with neighbour care, safe position, outfit callback, wallet and host flag for a three-day bar. Built, walked and opened the exit list in Chrome without console errors.
+- Changes — The mask is a packed copy of the baked ground flags. The standalone exit offers immediate return or a three-day trip. Host additions are optional.
+- Next — Sound, phone, offline use, accessibility, detail levels and credits.

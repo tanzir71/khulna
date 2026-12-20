@@ -1,5 +1,5 @@
 import type {Standalone} from './standalone'
-import type {DistrictModule,Season} from '../district'
+import type {DistrictModule,Season,Door} from '../district'
 import {makeSaves} from '../district/jobs/save'
 import {newSeed} from '../district/jobs/rng'
 import {SAVE,START,CLOCK,YEAR} from '../district/tuning'
@@ -12,6 +12,7 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  const {host,state,input}=s,root=document.getElementById('overlay')!,saves=makeSaves(host.storage)
  root.style.setProperty('--titlepic','url("'+host.assets.url("khulna/img/bg_title.jpg")+'")')
  const opts:Options={seed:newSeed(),who:'woman',danger:true,season:'monsoon'}
+ let away:Door|undefined
  let game:DistrictModule|undefined,page='title',active=false,persistent=saves.persistent,last:any
  const resume=()=>{if(active){root.replaceChildren();root.className='';state.paused=false;input.clear();page=''}}
  const snapshot=()=>game&&active?{host:state,district:game.save()}:null
@@ -45,7 +46,10 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  '<div class="row g8">'+button('import','Import','ink','upload')+button('export','Export','ink','download')+'</div>'+body(GAME.credit,'mut')+'</div>'
  }else{
  let name='',content=''
- if(k==='new'){
+ if(k==='away'&&away){
+ name='Beyond Khulna'
+ content=title(away.to)+body('A neighbour tends the farm while you are away.')+button('return/0','Return now','mustard')+button('return/3','Return in three days','teal')
+ }else if(k==='new'){
  name='New run'
  content=body('A pond, a gher, eight ducks and six hens in Sahas.')+'<div class="row g12 choices">'+['woman','man'].map(w=>'<button data-action="who/'+w+'" class="p-'+(w===opts.who?'pick':'line')+' col g4"><img class="px" src="./khulna/img/person_farmer_'+w+'.png">'+body(w==='woman'?'Sari':'Lungi and gamchha')+'</button>').join('')+'</div>'+
  title('Season · six days')+'<div class="row g4 wrap">'+YEAR.order.map(t=>button('season/'+t,label(t),opts.season===t?'pick':'line')).join('')+'</div>'+button('danger','Jackals and kites · '+(opts.danger?'On':'Off'),'line')+'<label class="row sp g8 t-title">Seed <input id="seed" maxlength="32" value="'+clean(opts.seed)+'"></label>'+
@@ -62,7 +66,7 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  content='<div id="share" class="col g8">'+title('Sahas · Khulna')+'<span class="t-hero">'+run.score+'</span>'+title(run.stats.jobs+' jobs · Day '+(run.day+1))+body(run.stats.bestNight+' fireflies · '+run.cards.length+' cards')+body('tanziro.com','mutp')+'</div>'
  if(k==='end')content+=button('quit','Title','mustard')
  }
- html=panel('paper',[10,14],'<header class="row sp g16"><span class="t-head">'+name+'</span>'+(k==='pause'||k==='end'?'':back)+'</header>'+content,'col g12 sheet')
+ html=panel('paper',[10,14],'<header class="row sp g16"><span class="t-head">'+name+'</span>'+(k==='pause'||k==='away'||k==='end'?'':back)+'</header>'+content,'col g12 sheet')
  }
  root.innerHTML=html+(!persistent?'<div class="savewarn t-body">Storage unavailable · cannot save</div>':'')
  const seed=root.querySelector<HTMLInputElement>('#seed');if(seed)seed.oninput=()=>opts.seed=clean(seed.value)
@@ -71,6 +75,7 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  const key=(e.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action
  if(!key)return
  const [k,v]=key.split('/')
+ if(k==='return'&&away){state.min+=Number(v)*1440;game?.enter(away.at,away.id);away=undefined;resume();save();return}
  if(k==='continue')return resume()
  if(k==='resume'||k==='start'){opts.seed=opts.seed.trim()||newSeed();void start(k==='resume');return}
  if(k==='season'){opts.season=v as Season;return show('new')}
@@ -87,9 +92,11 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  }
  show(k)
  }
+ host.events.on('district:leave',data=>{away=(data as {door:Door}).door;game?.leave();save();show('away')})
+ host.events.on('farm:report',data=>{const d=data as {eggs:number,water:number,minutes:number};if(d.minutes>0){const line=document.createElement('div');line.className='awayreport p-ink t-body';line.textContent='Home again · '+d.eggs+' eggs in store · '+d.water+' kolshi used';document.body.append(line);setTimeout(()=>line.remove(),6000)}})
  host.events.on('host:save',save)
  host.events.on('host:pause',()=>{if(active){save();show('pause')}})
- host.events.on('host:resume',()=>{if(page==='pause')resume();else if(active&&page!=='loading')show('pause')})
+ host.events.on('host:resume',()=>{if(page==='pause')resume();else if(active&&page!=='away'&&page!=='loading')show('pause')})
  host.events.on('card:new',data=>saves.addCards([(data as {place:string}).place]))
  host.events.on('name:lost',data=>{last=(snapshot() as any)?.district;saves.addRun(data);saves.clearRun();active=false;show('end')})
  addEventListener('pagehide',save)

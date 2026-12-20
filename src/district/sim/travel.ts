@@ -82,6 +82,6 @@ export class Travel {
  return card('Khulna','<div class="row g12"><div class="atlas"><img class="px" src="'+host.assets.url('khulna/img/chart_2x.png')+'"><i style="left:'+this.g.p.x/51.2+'%;top:'+this.g.p.z/81.92+'%"></i></div><div class="col g6 stops">'+title(place.en)+place.links.map(([id,m])=>{
  const pl=world.places[id],ride=m<=LIMITS.maxDriveM
  return button('trip/'+id,pl.en,ride?'line':'teal',ride?'van':'truck')+body((ride?'Van':'Bus')+(pl.haatDays?' · '+pl.haatDays.map((d:number)=>['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][d]).join(' '):''),'mutp')
- }).join('')+'</div></div>'+button('guide/album','Firefly corner','line')+(place.ghat?button('guide/ghat',place.ghat.en,'line','anchor'):'')+button('guide/home','Find home','line')+button('guide/local','Nearest board','teal'))
+ }).join('')+'</div></div>'+button('guide/album','Firefly corner','line')+(place.ghat?button('guide/ghat',place.ghat.en,'line','anchor'):'')+button('guide/home','Find home','line')+button('doors','District exits','line')+button('guide/local','Nearest board','teal'))
  }
 }
