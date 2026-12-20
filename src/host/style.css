@@ -10,8 +10,8 @@ button:hover,button:focus-visible{outline:2px solid var(--paper);outline-offset:
 button:active{transform:translateY(2px)}
 .btn{justify-content:center}
 .grow{flex:1}
-.side{position:absolute;right:24px;top:90px;max-width:calc(100% - 32px)}
-.chores,.sheet{min-width:286px;max-height:calc(100dvh - 292px);width:max-content;max-width:calc(100vw - 24px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.lights{position:absolute;top:82px;right:24px}.ff{color:#E6F07A}.warning{position:absolute;top:100px;left:50%;transform:translateX(-50%)}.side{position:absolute;right:24px;top:136px;max-width:calc(100% - 32px)}
+.chores,.sheet{min-width:286px;max-height:calc(100dvh - 338px);width:max-content;max-width:calc(100vw - 24px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
 .sheet{max-height:calc(100dvh - 76px);min-width:min(320px,95vw)}
 .sheet>*,.chores>*{flex-shrink:0}
 .item{padding:4px;text-align:left}
@@ -43,3 +43,13 @@ nav{position:absolute;top:106px;left:24px}
  .mark{right:12px;bottom:6px}
 }
 @media(max-width:600px){.side{right:14px;top:108px}.chores{max-height:44vh}.guide{bottom:194px}[data-name="State"]{display:none}.bn{display:none}}
+.cover{background:var(--ink) var(--titlepic) center/cover!important;justify-items:start!important}
+.shade{position:absolute;left:0;top:0;height:100%;width:min(900px,98vw);image-rendering:pixelated;pointer-events:none}
+.menu{position:relative;align-items:flex-start;max-width:calc(100vw - 36px);padding:12px;margin-left:4vw;max-height:calc(100dvh - 48px);overflow:auto;touch-action:pan-y}
+.menu>*{flex-shrink:0}
+.menu h1{margin-bottom:12px}
+.choices{justify-content:center}
+.choices button{align-items:center;padding:6px;min-width:150px}
+#seed{font:18.667px/20px 'Jersey 10';color:var(--paper);background:var(--ink);padding:8px;border:none}
+.savewarn{position:absolute;bottom:10px;left:12px;background:var(--ink);padding:6px}
+@media(max-height:560px){.choices img{display:none}.menu{gap:4px}.menu h1 svg:not(.bn){width:190px;height:auto}.menu .bn{display:none}.menu h1{margin-bottom:2px}}

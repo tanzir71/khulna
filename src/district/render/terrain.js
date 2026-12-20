@@ -64,6 +64,12 @@ export async function terrain(world,load,S){
     H.beds.forEach((bd, i) => bedAt(bd, i, false)); H.macha.forEach((bd, i) => bedAt(bd, i, true));
     const F = H.field; for (let u = -F.w / 2 + 3; u < F.w / 2; u += 6) for (let v = -F.d / 2 + 3; v < F.d / 2; v += 6) { const x = F.at[0] + u, z = F.at[1] + v; if (inFrame(x, z, 2) && w.edge(x, z) < -1) put(season === 'monsoon' ? 'paddy_flooded' : 'paddy_plot', x, z, 0, .72, w.height(x, z) + .02); }
   }
+  if(inFrame(home.origin[0],home.origin[1],-70)){
+    const F=S.farm
+    for(let i=0;i<F.hens.n;i++)put(i===0?'rooster':'hen',home.coop.at[0]+(hash(i,27)-.5)*6,home.coop.at[1]+2+hash(i,19)*3,i*2,1.5)
+    for(let i=0;i<F.ducks.n;i++){const p=F.ducks.out?home.pond.at:home.duckhouse.at;put('duck',p[0]+(hash(i,73)-.5)*(F.ducks.out?18:4),p[1]+(hash(i,82)-.5)*(F.ducks.out?12:2),i*1.8,1.6,F.ducks.out?0:null)}
+    if(S.night)for(const b of F.beds)if(b.crop&&!b.sprayed)put('apple_snail',b.at[0],b.at[1]+1,0,1.7,w.height(...b.at)+.22)
+  }
   // ---------- the working parts of the places in view
   for (const p of world.places) {  const vis = (q, m = 0) => q && inFrame(q[0], q[1], m);
     if (vis(p.board)) { put('job_board', p.board[0], p.board[1], 225 * rad, 1.2); put('tea_stall', p.board[0] - 5, p.board[1] - 4, 0, 1.2); }

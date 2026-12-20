@@ -17,6 +17,7 @@ export interface Host {
   readonly clock: {
     /** game minutes since the host's run began. 1 game minute = 1 real second on both sides */
     now(): number;
+    advance?(minutes:number):void;
     /** where the tide table starts for this run, 0 to 1. Jonaki times high water at a breached bandh from it */
     tidePhase(): number;
     /** optional. If missing, the district counts seasons itself: six game days each, from the season the run started in */
@@ -48,7 +49,7 @@ export type HostEvent =
   | 'name:marked' | 'name:lost'              // the good name. Lost means barred from Khulna jobs, see 07-joining-open-bengal.md
   | 'farm:report'                            // data: what the homestead did while the player was away, for the host's logbook
   | 'card:new'                               // data: { place, pattern }. A new firefly card, kept across runs
-  | 'host:pause' | 'host:resume';
+  | 'host:save' | 'host:pause' | 'host:resume';
 
 /** A way in or out of the district: at the edge of its map, or a station in Khulna city. */
 export interface Door { id: string; kind: 'road' | 'rail' | 'water'; at: LonLat; game: [number, number]; to: string }

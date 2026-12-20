@@ -5,6 +5,7 @@ import {models,terrain,person,release} from './terrain.js'
 import {MOOD,U} from './look.js'
 import {VIEW} from '../tuning'
 import {sunrise,sunset} from '../farm/farm'
+import {fireflies} from './fireflies'
 export class View {
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-32,32,18,-18,1,900)
@@ -18,6 +19,7 @@ export class View {
  joints:Record<string,T.Object3D>={}
  focusX=0;focusZ=0;leanX=0;leanZ=0;view:number=VIEW.homeM;floor=1;busy=false;dirty=true;elapsed=0
  color=new T.Color()
+ dots!:()=>void
  constructor(public g:Game){}
  async init(){
  const {host}=this.g
@@ -28,10 +30,12 @@ export class View {
  L.shadow.camera.updateProjectionMatrix()
  L.shadow.mapSize.set(res,res);L.shadow.bias=-.0006;L.shadow.normalBias=.12
  this.scene.background=new T.Color()
- await Promise.all([this.dress(),this.rebuild()])
+ this.dots=fireflies(this);await Promise.all([this.dress(),this.rebuild()])
  }
  async dress(){
  const o=await person(this.load,{who:'farmer_'+this.g.who,s:1.4})
+ const glass=(await this.load('item_jar')).clone()
+ o.getObjectByName('hand_r')?.add(glass);glass.name='glass';glass.scale.setScalar(.65)
  const pot=(await this.load('item_kolshi')).clone()
  o.getObjectByName('hand_l')?.add(pot)
  this.jar=pot;pot.scale.setScalar(.7)
@@ -44,7 +48,7 @@ export class View {
  const {p,world,farm,host}=this.g,x=Math.round(p.x/6)*6,z=Math.round(p.z/6)*6
  const width=Math.max(180,Math.ceil((this.view*(Math.min(3,innerWidth/innerHeight)+1)+64)/12)*12)
  try{
- const {scene,w}=await terrain(world,this.load,{x,z,width,farm,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
+ const {scene,w}=await terrain(world,this.load,{x,z,width,farm,night:this.g.evening.dark,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
  if(this.land){this.scene.remove(this.land);release(this.land)}
  this.land=scene;this.scene.add(scene);this.w=w;this.focusX=x;this.focusZ=z
  this.lean()
@@ -91,13 +95,13 @@ export class View {
  j.arm_l.rotation.x=this.g.water?-.9:swing-bend
  j.arm_r.rotation.x=-swing-bend;j.leg_l.rotation.x=-swing;j.leg_r.rotation.x=swing
  j.torso.rotation.x=.5*bend
- this.jar.visible=!!this.g.water
+ j.glass.visible=!!this.g.evening.night;j.arm_r.rotation.x=j.glass.visible?-1:j.arm_r.rotation.x;this.jar.visible=!!this.g.water&&!j.glass.visible
  const goal=this.g.zoom()
  this.view+=(goal-this.view)*.08;this.floor+=(Math.max(0,base)-this.floor)*.12
  const hh=this.view/2,hw=hh*Math.min(3,innerWidth/innerHeight),cx=x+this.leanX,cz=z+this.leanZ
  cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()
  cam.position.set(cx+208,this.floor+208,cz+208);cam.lookAt(cx,this.floor,cz)
- this.lighting(x,z)
+ this.lighting(x,z);this.dots()
  return this
  }
  dispose(){if(this.land)release(this.land);this.sun.shadow.dispose();this.scene.clear()}

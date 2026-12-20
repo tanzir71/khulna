@@ -13,3 +13,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — Static Vite build, host and district, streamed terrain, animated farmer, the 18 plots, water, crops, store, Today and touch controls. Built and opened in Chrome, walked and opened the store without console errors.
 - Changes — Used tanzir71 to match Open Bengal. The baked home contains 16 beds and two macha. One seasonal crop starts ready to pick. The existing shader and pixel helpers remain JS alongside strict TypeScript. Distribution contains the game and credits, with design working files kept locally.
 - Next — Fireflies, birds, sleep and saves.
+
+## 2. Fireflies
+
+- Done — Night walk with shader flashes, creep, sweep, release, lamp, jar, card and spray. Yard controls, predators, morning report, title, pause, share panel, alternating save slots, import and export. Built and played through dusk in Chrome without console errors.
+- Changes — Added a dusk skip at the house. Predators use warning tags and simple scare rules. Fowl are grouped by location. Run end becomes reachable with jobs. Added optional clock.advance for sleeping.
+- Next — Job boards, van travel and skills.

@@ -11,7 +11,7 @@ export function standalone(){
  const host:Host={
  renderer,uiRoot:document.querySelector('#district')!,input,lang:'en',
  assets:{url:path=>new URL('./'+path,document.baseURI).href},
- clock:{now:()=>state.min,tidePhase:()=>state.phase,season:()=>year[(year.indexOf(state.season)+Math.floor(state.min/8640))%4]},
+ clock:{now:()=>state.min,advance:n=>{state.min+=n},tidePhase:()=>state.phase,season:()=>year[(year.indexOf(state.season)+Math.floor(state.min/8640))%4]},
  wallet:{money:()=>state.money,add:n=>{state.money+=n},spend:n=>{if(n<0||n>state.money)return false;state.money-=n;return true}},
  needs:{get:()=>state.needs,set:n=>Object.assign(state.needs,n)},
  storage:{getItem:k=>localStorage.getItem('jonaki.'+k),setItem:(k,v)=>localStorage.setItem('jonaki.'+k,v),removeItem:k=>localStorage.removeItem('jonaki.'+k)},
@@ -24,7 +24,8 @@ export function standalone(){
  timer.update(time); input.poll()
  acc+=Math.min(.25,timer.getDelta())
  while(acc>=dt){
- if(!state.paused){state.min+=dt;game.step(dt)}
+ if(input.pressed('pause')&&state.paused)host.events.emit('host:resume')
+ else if(!state.paused){state.min+=dt;game.step(dt)}
  input.hits.clear();acc-=dt
  }
  const {scene,camera}=game.render(acc/dt)

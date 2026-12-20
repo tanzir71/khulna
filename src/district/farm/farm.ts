@@ -42,17 +42,17 @@ export function cropState(b:Bed) {
 }
 
 /** Let time pass. Everything that happens at dawn, at dusk and through the night is done here. env: { season, rain } */
-export function passTime(F:Farm, minutes:number, env:{away?:boolean,season?:Season,rain?:boolean,nearCoop?:boolean} = {}) {
+export function passTime(F:Farm, minutes:number, env:{away?:boolean,season?:Season,rain?:boolean,nearCoop?:boolean,safe?:boolean} = {}) {
   const ev:Event[] = []; if (env.season) F.season = env.season; F.rain = !!env.rain;
   let left = minutes;
   while (left > 0) {
     const step = Math.min(left, 10); left -= step; const was = F.minute; F.minute += step;
     const rise = sunrise(F), set = sunset(F);
     if (was < set + 30 && F.minute >= set + 30) { if (env.away) neighbour(F, 'dusk'); ev.push(...dusk(F)); }
-    if (F.minute >= 24 * 60) { F.minute -= 24 * 60; F.day += 1; ev.push(...night(F)); }
+    if (F.minute >= 24 * 60) { F.minute -= 24 * 60; F.day += 1; ev.push(...night(F,env.safe)); }
     if (was < rise && F.minute >= rise) { ev.push(...dawn(F)); if (env.away) ev.push(...neighbour(F, 'dawn')); }
     if (F.pond.gasping > 0) { F.pond.gasping -= step; if (F.pond.gasping <= 0) { for (const f of F.pond.fish) f.n = Math.round(f.n * (1 - POND.gaspLoss)); ev.push({ k: 'fishLost', share: POND.gaspLoss }); } }
-    if (!isDark(F) && !env.nearCoop) F.hens.chicks.forEach((c, i) => { if (c.n > 0 && makeRng(`kite:${F.day}:${F.minute}:${i}`).chance(FOWL.kitePerHour * step / 60)) { c.n -= 1; ev.push({ k: 'kite' }); } });
+    if (!env.safe && !isDark(F) && !env.nearCoop) F.hens.chicks.forEach((c, i) => { if (c.n > 0 && makeRng(`kite:${F.day}:${F.minute}:${i}`).chance(FOWL.kitePerHour * step / 60)) { c.n -= 1; ev.push({ k: 'kite' }); } });
   }
   return ev;
 }
@@ -72,10 +72,10 @@ function dusk(F:Farm) {
   return ev;
 }
 /** Midnight: snails eat, jackals and civets try their luck, the year turns. */
-function night(F:Farm) {
+function night(F:Farm,safe=false) {
   const ev = [], rng = makeRng(`night:${F.day}`);
-  if (F.ducks.out) { let lost = 0; for (let i = 0; i < F.ducks.n; i++) if (rng.chance(FOWL.jackal / 2)) lost++; F.ducks.n -= lost; if (lost) ev.push({ k: 'jackal', n: lost }); }
-  if (!F.hens.shut && F.hens.n > 0 && rng.chance(FOWL.civet)) { F.hens.n -= 1; ev.push({ k: 'civet' }); }
+  if (!safe && F.ducks.out) { let lost = 0; for (let i = 0; i < F.ducks.n; i++) if (rng.chance(FOWL.jackal / 2)) lost++; F.ducks.n -= lost; if (lost) ev.push({ k: 'jackal', n: lost }); }
+  if (!safe && !F.hens.shut && F.hens.n > 0 && rng.chance(FOWL.civet)) { F.hens.n -= 1; ev.push({ k: 'civet' }); }
   for (const b of F.beds) {
     if (!b.crop || b.crop.gone) continue;
     const protect = Math.max(b.jonaki * BED.protect.jonaki, b.ducked ? BED.protect.ducks : 0, b.sprayed > 0 ? BED.protect.spray : 0), bite = BED.snail[F.season] * (1 - protect) * (b.macha ? 0.4 : 1);
