@@ -2,9 +2,10 @@ import type {Place} from '../world/world'
 import type {Season,Host} from '../../district'
 import {YEAR} from '../tuning'
 export interface Stage{kind:string;site:number;p:Record<string,any>;[k:string]:any}
-export interface Job{type:string;big:boolean;pay:number;score:number;metres:number;timeLimitS:number;twists:string[];stages:Stage[];[k:string]:any}
+export interface Job{type:string;big:boolean;pay:number;score:number;metres:number;timeLimitS:number|null;twists:string[];stages:Stage[];[k:string]:any}
 export type Run=ReturnType<typeof newRun>
-export const seasonOn=(start:Season,day:number)=>YEAR.order[(YEAR.order.indexOf(start)+Math.floor(day/CLOCK.daysPerSeason))%4] as Season
+import {makeOffers,seasonOn} from './generator'
+export const offersFor=(sites:Place[],run:Run)=>makeOffers(sites,{...run,stock:run.farm.store})
 // One run: a homestead, a clock and jobs in, score out, for ever. Plain data and pure changes, so it can be saved at any moment.
 
 import { newFarm, passTime, fireflyCount } from '../farm/farm';

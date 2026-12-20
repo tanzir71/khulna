@@ -19,3 +19,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — Night walk with shader flashes, creep, sweep, release, lamp, jar, card and spray. Yard controls, predators, morning report, title, pause, share panel, alternating save slots, import and export. Built and played through dusk in Chrome without console errors.
 - Changes — Added a dusk skip at the house. Predators use warning tags and simple scare rules. Fowl are grouped by location. Run end becomes reachable with jobs. Added optional clock.advance for sleeping.
 - Next — Job boards, van travel and skills.
+
+## 3. Jobs that never end
+
+- Done — Seeded three-offer boards, six playable types, stage and skill saves, van and bus routes, near passes, stalls, energy, market sales, tools, supplies, run end. Built and walked to the first board in Chrome without console errors.
+- Changes — Van follows the supplied road centreline, with lateral steering, braking, reverse and a bell. Traffic uses scheduled passes. The chart lists destinations and market days. Board quantities and buyers follow the actual seed.
+- Next — The breach and its crew.

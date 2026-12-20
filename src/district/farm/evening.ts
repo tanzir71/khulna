@@ -80,7 +80,7 @@ export class Evening {
  if(bed)g.guide(bed.at,'R · Let go')
  }
  if(ev.released){
- act.release(f,[p.x,p.z],ev.released-(s.tired-prior)*.5)
+ if(this.key==="sahas")act.release(f,[p.x,p.z],ev.released-(s.tired-prior)*.5)
  g.score+=ev.released*SCORE.perFirefly;g.run.stats.flies+=ev.released;g.note(ev.released+' released');g.target=undefined
  }
  if(ev.card&&!g.run.cards.includes(this.key)){job.card(g.run,this.key);host.events.emit('card:new',{place:this.key,pattern:s.pattern});g.panel='card'}
@@ -104,9 +104,9 @@ export class Evening {
  case 'release':if(this.jar?.n){this.release=true;if(!g.bed)g.note('Stand by a bed to let go')}break
  case 'house':case 'birds':if(k==='house'?!this.house:!this.birds){g.guide(k==='house'?h.yard.at:h.duckhouse.at,k==='house'?'House':'Duck house');if(k==='house')g.target=[h.house.at[0],h.house.at[1]+4];g.today=false}else g.panel=k;break
  case 'eggs':{const e=act.eggs(f);g.note((e.duck+e.hen)+' eggs collected');break}
- case 'feed':if(pay(PRICE.kura,'Rice bran')){act.feedDucks(f,1);g.note('Ducks fed')}else g.note('Need Tk '+PRICE.kura);break
+ case 'feed':if(this.g.work.feed>0?this.g.work.feed--:pay(PRICE.kura,'Rice bran')){act.feedDucks(f,1);g.note('Ducks fed')}else g.note('Need Tk '+PRICE.kura);break
  case 'ducks':g.view.dirty=true;if(f.ducks.out){act.ducksIn(f);this.flock=false}else act.ducksOut(f);break
- case 'bell':if(f.ducks.out){this.flock=!this.flock;g.note(this.flock?'Ducks following':'Ducks at pond')}break
+ case 'bell':g.view.dirty=true;if(f.ducks.out){this.flock=!this.flock;g.note(this.flock?'Ducks following':'Ducks at pond')}break
  case 'coop':act.coop(f,!f.hens.shut);break
  case 'dusk':this.skip(false);break
  case 'sleep':if(this.sleep)this.skip(true);break

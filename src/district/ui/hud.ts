@@ -32,16 +32,16 @@ export class Hud{
  button('water',g.water?'Water from '+g.source:'Find water','line','water')+button('weed','Weed · '+Math.round(b.weeds*100)+'%','line','leaf')+button('spray','Spray · fewer fireflies','line','spray'))
  }
  if(g.panel==='store')return card('Store',title('Tk '+g.host.wallet.money(),'teal')+Object.entries(f.store).filter(([k,v])=>v>0&&!k.startsWith('clean_')).map(([k,v])=>'<div class="row sp">'+title(label(k))+title(v)+'</div>').join(''))
- if(g.panel==='chart')return card('Khulna','<div class="atlas"><img class="px" src="'+g.host.assets.url('khulna/img/chart_2x.png')+'"><i style="left:'+g.p.x/51.2+'%;top:'+g.p.z/81.92+'%"></i></div>'+button('guide/home','Find home','teal')+button('guide/board','Dumuria'))
- return g.evening.modal()
+ if(g.panel==='chart')return g.travel.chart()
+ return g.work.modal()||g.evening.modal()
  }
  draw(){
  const g=this.g,{p,farm:f,host}=g,w=g.view.w,pl=g.place,phone=innerWidth<=900||innerHeight<560
  const l=label(f.season)+' · '+time(f.minute)
  const e=g.evening,j=e.jar
  const note=p.blocked||(p.wet>1?'Swimming':p.wet?'Wading':g.bed?'Bed '+g.bed.id:'Tk '+host.wallet.money())
- this.slot('corners',place(pl.en,l,phone?'':pl.bn)+score(g.score,g.streak)+state({meters:[host.needs.get().energy,g.water,1],v:j?j.n+'/'+j.cap:g.water*BED.kolshiL,unit:j?'in jar':'L · kolshi',gauge:j?['jar',j.n/j.cap,'#E6F07A']:['water',g.water,C.sky],note})+
- '<nav class="row g4">'+button('today','Today','ink')+button('chart','M','ink','map')+button('pause','II','ink')+(e.dark?button('lamp',e.lamp?'Light off':'Lamp','ink'):'')+'</nav>'+
+ this.slot('corners',place(pl.en,l,phone?'':pl.bn)+score(g.score,g.streak)+state({meters:[host.needs.get().energy,g.water/(1+g.run.tools.bhar),1-g.travel.damage/CARE.vanHits],v:j?j.n+'/'+j.cap:g.water*BED.kolshiL,unit:j?'in jar':'L · kolshi',gauge:j?['jar',j.n/j.cap,'#E6F07A']:['water',g.water,C.sky],note})+
+ '<nav class="row g4">'+button('today','Today','ink')+button('chart','M','ink','map')+button('jobs','J','ink')+button('pause','II','ink')+(e.dark?button('lamp',e.lamp?'Light off':'Lamp','ink'):'')+'</nav>'+
  (e.atHome&&!phone?'<div class="lights">'+panel('ink',[1,6],title(e.last,'ff')+body('fireflies · '+(e.last-e.before>=0?'+':'')+(e.last-e.before)))+'</div>':'')+
  (e.warn?'<div class="warning">'+panel('red',[2,6],body(e.warn))+'</div>':''))
  const target=g.target
@@ -55,8 +55,8 @@ export class Hud{
  }
  const map='<img class="px abs" style="width:2560px;height:4096px;left:'+Math.round(62-p.x/2)+'px;top:'+Math.round(62-p.z/2)+'px" src="'+host.assets.url('khulna/img/chart_2x.png')+'">'+dot
  this.slot('map',phone?'':mini(map))
- this.slot('side',g.today&&!g.panel?this.list():'')
- this.slot('hints',(!phone?keys([['E',g.a==='Sweep'?'Hold · sweep':g.a],['F',g.b],j?['L','Lamp']:['Tab','Today']]):'')+'<div class="guide row g8">'+(g.noticeS>0?panel('ink',[1,6],title(g.message,'must')):hint?panel('ink',[1,6],hint):'')+'</div>')
+ this.slot('side',g.today&&!g.panel&&!g.travel.riding?this.list():'')
+ this.slot('hints',g.work.strip()+(!phone?keys([['E',g.a==='Sweep'?'Hold · sweep':g.a],['F',g.b],j?['L','Lamp']:['Tab','Today']]):'')+'<div class="guide row g8">'+(g.noticeS>0?panel('ink',[1,6],title(g.message,'must')):hint?panel('ink',[1,6],hint):'')+'</div>')
  if(phone)for(const key of ['act','second']){const el=document.querySelector('[data-hold="'+key+'"]');if(el)el.textContent=key==='act'?g.a:g.b}
  this.slot('modal',this.modal())
  this.root.classList.toggle('open',!!g.panel)

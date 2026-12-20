@@ -87,3 +87,4 @@ export const SAVE = { key: 'khulna', everyS: 20, keepRuns: 50, version: 1 };
 export const WALK = {walkMs:1.6,runMs:3.2,creepMs:1,swimMs:1,bankM:10,stepM:.5,slopeDeg:35,turnRadS:2*Math.PI,accelS:.3, reachM:3.4}
 export const VIEW = {homeM:36,nightM:32,riverM:64,townM:60,roadM:38,fastM:50,workM:26,climbM:24,seineM:44,bedM:30,moveM:24,shadowPx:2048,phoneShadowPx:1024}
 export const CYCLE = {dayMin:1440,stepS:1/60,weatherS:20}
+export const RIDE={pedalMs:6.5,motorMs:11,trafficM:145,boatMs:3.4,hireTk:40,fuelTk:120}

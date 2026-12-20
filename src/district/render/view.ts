@@ -6,6 +6,7 @@ import {MOOD,U} from './look.js'
 import {VIEW} from '../tuning'
 import {sunrise,sunset} from '../farm/farm'
 import {fireflies} from './fireflies'
+import {Props} from './action'
 export class View {
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-32,32,18,-18,1,900)
@@ -19,6 +20,7 @@ export class View {
  joints:Record<string,T.Object3D>={}
  focusX=0;focusZ=0;leanX=0;leanZ=0;view:number=VIEW.homeM;floor=1;busy=false;dirty=true;elapsed=0
  color=new T.Color()
+ props=new Props(this)
  dots!:()=>void
  constructor(public g:Game){}
  async init(){
@@ -48,7 +50,7 @@ export class View {
  const {p,world,farm,host}=this.g,x=Math.round(p.x/6)*6,z=Math.round(p.z/6)*6
  const width=Math.max(180,Math.ceil((this.view*(Math.min(3,innerWidth/innerHeight)+1)+64)/12)*12)
  try{
- const {scene,w}=await terrain(world,this.load,{x,z,width,farm,night:this.g.evening.dark,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
+ const {scene,w}=await terrain(world,this.load,{x,z,width,farm,van:!this.g.travel.riding,trail:true,night:this.g.evening.dark,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
  if(this.land){this.scene.remove(this.land);release(this.land)}
  this.land=scene;this.scene.add(scene);this.w=w;this.focusX=x;this.focusZ=z
  this.lean()
@@ -96,8 +98,8 @@ export class View {
  j.arm_r.rotation.x=-swing-bend;j.leg_l.rotation.x=-swing;j.leg_r.rotation.x=swing
  j.torso.rotation.x=.5*bend
  j.glass.visible=!!this.g.evening.night;j.arm_r.rotation.x=j.glass.visible?-1:j.arm_r.rotation.x;this.jar.visible=!!this.g.water&&!j.glass.visible
- const goal=this.g.zoom()
- this.view+=(goal-this.view)*.08;this.floor+=(Math.max(0,base)-this.floor)*.12
+ this.props.draw();const goal=this.g.zoom()
+ this.view+=(goal-this.view)*.08;this.floor+=(Math.max(0,base)+(this.g.work.busy?this.g.run.sim.y*.7:0)-this.floor)*.12
  const hh=this.view/2,hw=hh*Math.min(3,innerWidth/innerHeight),cx=x+this.leanX,cz=z+this.leanZ
  cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()
  cam.position.set(cx+208,this.floor+208,cz+208);cam.lookAt(cx,this.floor,cz)
