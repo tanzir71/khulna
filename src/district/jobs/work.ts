@@ -79,21 +79,28 @@ export class Work {
  if(this.wait>0){this.wait-=dt;if(this.wait<=0){r.sim=null;r.stageProgress++;if(r.stageProgress>=s.p.palms.length)this.next();else this.guide()}return}
  const e=stepClimb(c,dt,i.pressed('left')?'l':i.pressed('right')?'r':null)
  if(e.slip)g.note('Slip · wait for the lean')
+ if(c.wasps&&!c.warned&&c.y>c.top*.58){c.warned=true;c.waspsUntil=c.t+4;g.note('Wasps · wait four seconds')}
+ if(c.waspsUntil>c.t&&e.up)c.y-=e.up
  if(e.top)g.note('At the crown')
  }else if(s.kind==='cast'&&this.near&&!g.panel){
  if(i.held('act'))this.holding+=dt
  else if(this.holding>0){
  const net=cast(this.holding,r.tools.net);this.holding=0;this.netTime=1.2;this.netSize=net.radius
- const kg=+(net.open*net.radius*(this.twists.includes('hyacinth')?.8:1.5)).toFixed(1)
+ const kg=+(net.open*net.radius*(this.twists.includes('hyacinth')?.8:this.twists.includes('gasping')?2:1.5)).toFixed(1)
  r.stageProgress+=kg;g.note(kg+' kg kept · small fish back');p.pose=.65
  if(r.stageProgress>=s.p.kg)this.next()
  }
  }else if(s.kind==='herd'&&r.sim){
- const pen=s.p.to,night=g.farm.minute>sunset(g.farm)
+ const pen=s.p.to,night=g.farm.minute>sunset(g.farm)||g.farm.minute<250
+ const flock=r.sim
+ if(this.twists.includes('dog')&&!flock.bark&&flock.t>15){flock.bark=true;for(const d of flock.ducks)d.scatter=3;g.note('Dog barking · call the ducks')}
+ if(this.twists.includes('road')&&g.view.w.road(p.x,p.z)[0]<0&&p.speed>1.5)for(const d of flock.ducks)d.scatter=2
+ if(i.pressed('bell'))for(const d of flock.ducks)d.scatter=0
+ if(night){flock.dark=(flock.dark||0)+dt;if(flock.dark<1)g.note('Jackal · 30 seconds to pen the ducks')}
  stepFlock(r.sim,dt,{x:p.x,z:p.z,speed:p.speed,pen,jackal:null})
  r.stageProgress=flockHome(r.sim)
  if(r.stageProgress>=s.p.n)this.next()
- else if(night&&r.sim.t>30)this.fail()
+ else if(night&&flock.dark>30)this.fail()
  }else if(s.kind==='jonaki'&&r.sim){
  const n=g.evening.night
  if(!n||n.over){this.fail();return}
@@ -139,7 +146,7 @@ export class Work {
  case 'cast':return
  case 'herd':if(!r.sim){r.sim=newFlock({n:P.n,at:P.from,seed:r.seed});this.guide()}return
  case 'jonaki':{
- if(!g.evening.open){if(F.minute<sunset(F))g.evening.skip(false);else return g.note('Wait until dusk')}
+ if(!g.evening.open){if(F.minute<sunset(F)+20)g.evening.skip(false);else return g.note('Wait until dusk')}
  const pl=this.site
  g.evening.night=newNight({seed:r.seed+r.jobIndex,corners:pl.field.fireflies,beds:pl.field.beds,density:Math.max(10,Math.ceil(P.n/pl.field.fireflies.length)+4),pattern:P.pattern,twists:this.twists,capacity:NIGHT.jar+r.tools.jar*10,card:pl.jonaki.at,target:P.n})
  g.evening.key=pl.key;r.sim={active:true};return
@@ -178,6 +185,7 @@ export class Work {
  if(k==='guide'&&id==='local'){g.guide(g.place.board,g.place.en+' board');return true}
  if(k==='guide'&&id==='market'){g.guide(g.place.haat,'Haat');return true}
  if(k==='trip'){
+ if(g.river.boat){g.note('Land at a ghat');return true}
  if(!this.board&&!this.market){g.guide(g.place.board,'Board · M for rides');return true}
  const m=g.place.links.find(l=>l[0]===+id)?.[1];if(m)t.start(+id,m>LIMITS.maxDriveM);return true
  }
@@ -201,7 +209,8 @@ export class Work {
  }
  if(k==='buy'){
  const spend=(n:number)=>host.wallet.spend(n,id)
- if(id==='repair'){if(spend(CARE.repair))t.damage=0}
+ if(id==='fuel'){if(spend(120))host.needs.set({fuel:1})}
+ else if(id==='repair'){if(spend(CARE.repair))t.damage=0}
  else if(id==='meal'||id==='cha'){if(spend(CARE[id]))host.needs.set({energy:Math.min(1,host.needs.get().energy+(id==='cha'?CARE.chaEnergy:1))})}
  else if(id==='seed'){if(spend(SEED.price))this.seeds++}
  else if(id==='kura'){if(spend(PRICE.kura))this.feed++}
@@ -216,11 +225,12 @@ export class Work {
  if(!s&&!t.riding)return ''
  let prompt=s?stageText(s):'',sub=j?'Tk '+j.pay+' · '+(j.timeLimitS?Math.ceil(j.timeLimitS-r.jobClockS)+' s':jobTitle(j)):'',bar=''
  if(this.round.active||this.breach.active){const info=this.round.active?this.round.hint():this.breach.info();prompt=info.prompt;sub=info.sub;bar=info.bar}
- else if(t.riding){prompt=(t.bus?'Bus · ':'Van · ')+g.world.places[t.to].en;sub=t.bus?Math.ceil(t.bus)+' s':(t.warn||'A D steer · W pedal · S reverse · Space bell');bar=barOnPaper(t.along/t.total)}
+ else if(t.riding){prompt=(t.bus?'Bus · ':'Van · ')+g.world.places[t.to].en;sub=t.bus?Math.ceil(t.bus)+' s':(t.warn||t.motor?'Diesel · '+Math.round(g.host.needs.get().fuel*100)+'%':'A D steer · W pedal · S reverse · Space bell');bar=barOnPaper(t.along/t.total)}
  else if(s&&j){
  const c=r.sim
  if(this.busy){prompt=c.at==='crown'?'E lower · F drop':(leanIn(c)?'Grip ':'Wait · ')+(c.hand==='l'?'A · Left':'D · Right');sub='Palm '+(r.stageProgress+1)+' of '+s.p.palms.length;bar=barOnPaper(c.y/c.top)}
  if(s.kind==='cast'){sub=r.stageProgress.toFixed(1)+' kg · hold E, release at 82%';bar=barOnPaper(swing(this.holding))}
+ if(s.kind==='herd'&&c?.dark)prompt='Jackal · '+Math.ceil(30-c.dark)+' s left'
  if(s.kind==='herd'||s.kind==='jonaki'){sub=r.stageProgress+' / '+s.p.n+' · '+sub;bar=barOnPaper(r.stageProgress/s.p.n)}
  }
  return '<div class="brief"><button data-action="jobs" class="p-paper col g4 offer">'+title(prompt)+body(sub,'mutp')+bar+'</button></div>'
@@ -234,7 +244,7 @@ export class Work {
  if(m==='job'&&r.job)return card(jobTitle(r.job),body(jobLine(r.job))+body(this.twists.map(t=>TWIST[t]).join(', '))+button('track','Show the way','mustard')+button('giveup','Give up'+(r.job.big||r.job.type==='haat'?' · lose a mark':''),'line'))
  if(m==='stall')return card('Tea stall',tk+button('buy/cha','Tea and snack · Tk 15','mustard')+button('buy/meal','Meal · Tk 60','line')+(this.market?button('sell','Haat','teal'):g.place.haat?button('guide/market','Find the haat','line'):'')+button('chart','Van and bus routes','line'))
  if(m==='sell')return card('Haat',tk+body((this.days?'Market day · +15%':'Daily prices')+' · unsprayed +20%')+Object.entries(g.farm.store).filter(([k,v])=>v>0&&k!=='rosh'&&!k.startsWith('clean_')).map(([k,n])=>button('trade/'+k,'Sell '+n+' '+label(k),'line')).join('')+button('shop','Shop','mustard'))
- if(m==='shop')return card('Shop',tk+['seed','kura','pona','repair'].map((k,i)=>button('buy/'+k,['Seed · 20','Rice bran · 40','10 rui fry · 20','Repair · 250'][i],'line')).join('')+Object.entries(TOOLS).map(([k,v])=>{const level=r.tools[k as keyof typeof TOOLS];return k!=='van'&&level<3?button('buy/'+k,label(k)+' +'+v.adds[level]+' · Tk '+v.price[level],'line'):''}).join(''))
+ if(m==='shop')return card('Shop',tk+(r.tools.van?button('buy/fuel','Diesel tank · Tk 120','line'):'')+['seed','kura','pona','repair'].map((k,i)=>button('buy/'+k,['Seed · 20','Rice bran · 40','10 rui fry · 20','Repair · 250'][i],'line')).join('')+Object.entries(TOOLS).map(([k,v])=>{const level=r.tools[k as keyof typeof TOOLS];return level<3?button('buy/'+k,label(k)+' +'+v.adds[level]+' · Tk '+v.price[level],'line'):''}).join(''))
  return ''
  }
 }

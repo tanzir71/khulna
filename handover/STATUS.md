@@ -37,3 +37,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — Ber jal simulation, crew call, lifting, timed small-fish return, winter pots and gur. Two starting seasons available. Built and walked in a winter run in Chrome without console errors.
 - Changes — Pull with E on a guided bank path and hold Shift to rush. Sorting keeps the large catch automatically. Hanging a covered pot includes the cut. The supplied model has the bamboo skirt attached.
 - Next — Four seasons, motor van, river travel, city and cards.
+
+## 6. All of Khulna, all year
+
+- Done — 17 destinations, all four seasons and all nine job types, motor upgrades, diesel, dingi hire, current, river traffic, Khulna stations, district-wide patterns and card collection. Built and walked in spring, opened chart in Chrome without console errors.
+- Changes — Kept baked coordinates even where the Nalian card sits nearer the village board than its river landing. Trips by road or bus are possible to every board. Twists use simple effects, with some hazards represented by the skill timing or outcome.
+- Next — Doors, neighbour care and Open Bengal integration.

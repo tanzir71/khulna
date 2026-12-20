@@ -54,3 +54,4 @@ nav{position:absolute;top:106px;left:24px}
 .savewarn{position:absolute;bottom:10px;left:12px;background:var(--ink);padding:6px}
 @media(max-height:560px){.choices img{display:none}.menu{gap:4px}.menu h1 svg:not(.bn){width:190px;height:auto}.menu .bn{display:none}.menu h1{margin-bottom:2px}}
 .stops{max-height:52dvh;overflow:auto;touch-action:pan-y;padding:2px}.stops>*{flex-shrink:0}.offer{max-width:min(460px,84vw);text-align:left;align-items:flex-start;padding:5px 10px}.offer img{max-width:96px}.brief{position:absolute;left:50%;top:18px;transform:translateX(-50%);max-width:44vw}.brief button{align-items:flex-start;text-align:left}.brief .t-title{white-space:normal}
+.wrap{flex-wrap:wrap}.sheet{max-width:min(550px,94vw)}

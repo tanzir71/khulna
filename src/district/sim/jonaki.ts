@@ -16,7 +16,7 @@ export function newNight({ seed, corners, beds, density, capacity = NIGHT.jar, t
   const rng = makeRng(seed + ':night'), flies:Fly[] = [];
   corners.forEach((c, ci) => {
     const n = Array.isArray(density) ? density[ci] : density;
-    for (let i = 0; i < n; i++) { const a = rng.range(0, Math.PI * 2), d = Math.sqrt(rng.next()) * c.r; flies.push({ x: c.at[0] + Math.cos(a) * d, z: c.at[1] + Math.sin(a) * d, y: rng.range(0.3, c.kind === 'bamboo' ? 3.2 : 1.6), hx: c.at[0], hz: c.at[1], r: c.r, period: rng.range(2, 4) * (pattern === 'slow' ? 1.6 : 1), phase: rng.range(0, 4), dark: 0, caught: false, c: ci }); }
+    for (let i = 0; i < n; i++) { const a = rng.range(0, Math.PI * 2), d = Math.sqrt(rng.next()) * c.r; flies.push({ x: c.at[0] + Math.cos(a) * d, z: c.at[1] + Math.sin(a) * d, y: rng.range(0.3, c.kind==='tree'?5:c.kind === 'bamboo' ? 3.2 : 1.6), hx: c.at[0], hz: c.at[1], r: c.r, period: rng.range(2, 4) * (pattern === 'slow' ? 1.6 : 1), phase: rng.range(0, 4), dark: 0, caught: false, c: ci }); }
   });
   if (pattern === 'tree' || pattern === 'wave') { const p0 = rng.range(0, 2); flies.forEach((f, i) => { f.period = 2.4; f.phase = pattern === 'tree' ? p0 : p0 + (f.x - corners[0].at[0]) * 0.05; }); }   // flash together, or in a rolling line
   return { t: 0, sessionS, flies, beds: beds.map((b) => ({ x: b.at[0], z: b.at[1], got: 0 })), pattern, twists, jar: { n: 0, since: [] as number[], cap: capacity }, released: 0, fresh: 0, tired: 0, slipped: 0, spilled: 0, target,

@@ -77,6 +77,7 @@ export async function terrain(world,load,S){
     if (!p.home && p.pond && vis(p.pond.ghat)) put('pond_ghat', p.pond.ghat[0], p.pond.ghat[1], (180 + p.pond.rot) * rad, 1);
     for (const [i, q] of (p.grove?.palms || []).entries()) if (vis(q)) put('coconut_palm', q[0], q[1], i * 57, 1 + .12 * hash(i, 2));
     if (p.field) { p.field.beds.forEach((bd, i) => bedAt({ ...bd, id: p.key + i }, i, false)); for (const [i, q] of p.field.dates.entries()) if (vis(q)) put(season === 'winter' ? 'date_palm_tapped' : 'date_palm', q[0], q[1], i * 80, 1); }
+    if(vis(p.jonaki.at)&&p.jonaki.pattern==='tree')put('hijal_bush',p.jonaki.at[0]+2,p.jonaki.at[1]-2,0,1.5)
     if (p.ghat && vis(p.ghat.at)) put('ghat_steps', p.ghat.at[0], p.ghat.at[1], 0, 1, 0);
   }
   for (const [k, x, z, ry = 0, s = 1, y = null] of S.props || []) put(k, S.x + x, S.z + z, ry * rad, s, y === null ? Math.max(w.height(S.x + x, S.z + z), w.edge(S.x + x, S.z + z) > 0 && !stone ? 0 : -9) : y);

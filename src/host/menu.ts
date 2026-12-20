@@ -24,7 +24,7 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  state.paused=true;page='loading';root.className='';root.innerHTML=title('Walking home…')
  const data=restore?saves.loadRun():null
  if(data)Object.assign(state,data.host,{paused:true})
- else Object.assign(state,{min:CLOCK.startMin,season:opts.season,money:START.money,needs:{energy:1,fuel:1}})
+ else Object.assign(state,{min:CLOCK.sun[opts.season][0],season:opts.season,money:START.money,needs:{energy:1,fuel:1}})
  const gameNew=create(data?.district||opts)
  try{
  await gameNew.load(host)
@@ -48,7 +48,7 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  if(k==='new'){
  name='New run'
  content=body('A pond, a gher, eight ducks and six hens in Sahas.')+'<div class="row g12 choices">'+['woman','man'].map(w=>'<button data-action="who/'+w+'" class="p-'+(w===opts.who?'pick':'line')+' col g4"><img class="px" src="./khulna/img/person_farmer_'+w+'.png">'+body(w==='woman'?'Sari':'Lungi and gamchha')+'</button>').join('')+'</div>'+
- title('Season · six days')+'<div class="row g4">'+['monsoon','winter'].map(t=>button('season/'+t,label(t),opts.season===t?'pick':'line')).join('')+'</div>'+button('danger','Jackals and kites · '+(opts.danger?'On':'Off'),'line')+'<label class="row sp g8 t-title">Seed <input id="seed" maxlength="32" value="'+clean(opts.seed)+'"></label>'+
+ title('Season · six days')+'<div class="row g4 wrap">'+YEAR.order.map(t=>button('season/'+t,label(t),opts.season===t?'pick':'line')).join('')+'</div>'+button('danger','Jackals and kites · '+(opts.danger?'On':'Off'),'line')+'<label class="row sp g8 t-title">Seed <input id="seed" maxlength="32" value="'+clean(opts.seed)+'"></label>'+
  (data?body('Starting a run replaces the current farm.','red'):'')+button('start','Start at Sahas','mustard','play')
  }else if(k==='pause'){
  name='Paused';content=button('continue','Continue','mustard','play')+button('export','Export save','line','download')+button('share','Share card','line','share')+button('quit','Save and return to title','line')

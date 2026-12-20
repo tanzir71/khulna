@@ -13,6 +13,7 @@ import {Work} from './jobs/work'
 import {bindWallet} from './jobs/wallet'
 import {Travel} from './sim/travel'
 import {CARE} from './tuning'
+import {River} from './sim/river'
 export class Game implements DistrictModule {
  readonly id='khulna' as const
  readonly name={en:'Khulna',bn:'খুলনা'} as const
@@ -23,7 +24,7 @@ export class Game implements DistrictModule {
  get score(){return this.run.score} set score(n:number){this.run.score=n}
  get streak(){return this.run.streak}
  home!:Place['home'];place!:Place;hud!:Hud
- work=new Work(this);travel=new Travel(this);p=new Walker();view=new View(this)
+ river=new River(this);work=new Work(this);travel=new Travel(this);p=new Walker();view=new View(this)
  who='woman';seed='jonaki-4821';water=0;source='pond'
  clock=0;panel='';message='';noticeS=0;today=innerWidth>900&&innerHeight>610
  bed?:Bed;target?:Point;destination='';a='Today';b='Store';nextUi=0
@@ -40,19 +41,21 @@ export class Game implements DistrictModule {
  this.guide(this.farm.beds[1].at,'Pick '+label(crop.k).toLowerCase())
  bindWallet(this.run,host.wallet)
  this.travel.routes=await (await fetch(host.assets.url('khulna/world/routes.json'))).json()
+ this.river.routes=await (await fetch(host.assets.url('khulna/world/rivers.json'))).json()
+ this.farm.minute=this.run.minute=this.clock%1440
  this.hud=new Hud(this)
  await this.view.init()
  host.events.emit('district:ready')
  }
  enter(at:LonLat,from:string){if(from!=='start')this.p.warp(this.world.geo.toGame(at.lon,at.lat));this.hud.draw()}
  contains(at:LonLat){const [x,z]=this.world.geo.toGame(at.lon,at.lat);return !this.view.w.out(x,z)}
- save(){const {p,water,source,run,who,seed,target,destination}=this;return {p,water,source,run,who,seed,target,destination,work:this.work.save(),travel:this.travel.save(),evening:this.evening.save()}}
- restore(data:unknown){const {p,evening,work,travel,...rest}=data as ReturnType<Game['save']>;Object.assign(this,rest);Object.assign(this.evening,evening);Object.assign(this.p,p);Object.assign(this.travel,travel);Object.assign(this.work,work);bindWallet(this.run,this.host.wallet)
+ save(){const {p,water,source,run,who,seed,target,destination}=this;return {boat:this.river.boat,p,water,source,run,who,seed,target,destination,work:this.work.save(),travel:this.travel.save(),evening:this.evening.save()}}
+ restore(data:unknown){const {p,evening,work,travel,boat,...rest}=data as ReturnType<Game['save']>;this.river.boat=!!boat;Object.assign(this,rest);Object.assign(this.evening,evening);Object.assign(this.p,p);Object.assign(this.travel,travel);Object.assign(this.work,work);bindWallet(this.run,this.host.wallet)
  if(this.travel.riding)this.travel.load();this.find();this.view.dirty=true}
  leave(){const [lon,lat]=this.world.geo.toLonLat(this.p.x,this.p.z);return {lon,lat}}
  dispose(){this.view.dispose();this.host.uiRoot.replaceChildren()}
  render(alpha:number){return this.view.draw(alpha)}
- zoom():number{if(this.travel.riding)return VIEW.roadM+Math.abs(this.travel.speed);if(this.work.round.active)return VIEW.seineM;if(this.work.breach.active)return VIEW.bedM;if(this.work.busy)return VIEW.climbM;if(this.work.near)return VIEW.workM;return this.panel==='bed'?VIEW.bedM:this.evening.dark?VIEW.nightM:VIEW.homeM}
+ zoom():number{if(this.river.boat)return VIEW.riverM;if(this.place.kind==="city"&&!this.work.near)return VIEW.townM;if(this.travel.riding)return VIEW.roadM+Math.abs(this.travel.speed);if(this.work.round.active)return VIEW.seineM;if(this.work.breach.active)return VIEW.bedM;if(this.work.busy)return VIEW.climbM;if(this.work.near)return VIEW.workM;return this.panel==='bed'?VIEW.bedM:this.evening.dark?VIEW.nightM:VIEW.homeM}
  note(s:string){this.message=s;this.noticeS=3;this.nextUi=0}
  guide(p:Point,t:string){this.target=p;this.destination=t;this.panel='';this.nextUi=0}
  get ghat(){return this.p.distance(this.home.pond.ghat)<4}
@@ -66,7 +69,7 @@ export class Game implements DistrictModule {
  const st=this.bed?cropState(this.bed):''
  this.a=st==='ready'||st==='overgrown'?'Pick':this.bed?'Bed':this.canFill?'Fill kolshi':'Today'
  this.b=this.bed?(this.water?'Water':'Inspect'):'Store'
- this.evening.prompts();this.work.prompts()
+ this.evening.prompts();this.work.prompts();if(this.river.boat||this.river.ghat)this.a=this.river.boat?"Land":"Hire Tk 40"
  }
  step(dt:number){
  const {host,farm:f,p}=this,input=host.input
@@ -81,7 +84,8 @@ export class Game implements DistrictModule {
  }
  const energy=host.needs.get().energy
  if(!this.panel)host.needs.set({energy:Math.max(0,energy-dt/CARE.energyMin*(this.work.twists.includes('heat')?2:1))})
- if(this.travel.riding)this.travel.tick(dt)
+ if(this.river.boat&&!this.panel)this.river.tick(dt)
+ else if(this.travel.riding)this.travel.tick(dt)
  else if(!this.panel&&!this.work.busy&&!this.work.round.active)p.move(dt,this.view.w,input,!!this.evening.night,energy>0?1:.5,this.structures)
  else {p.prevX=p.x;p.prevZ=p.z;p.speed=0}
  this.find()
@@ -95,6 +99,9 @@ export class Game implements DistrictModule {
  this.nextUi=0
  const [k,id]=key.split('/')
  if(k==='close'||(k==='pause'&&this.panel)){this.panel='';return}
+ if(k==='act'&&!this.panel&&(this.river.boat||this.river.ghat)){this.river.hire();return}
+ if(k==='guide'&&id==='ghat'){this.guide(this.place.ghat.at,this.place.ghat.en);return}
+ if(k==='guide'&&id==='album'){this.guide(this.place.jonaki.at,'Firefly card');return}
  if(this.work.handle(k,id))return
  if(this.evening.handle(k))return
  if(k==='today'){this.today=!this.today;this.panel='';return}
@@ -133,7 +140,7 @@ export class Game implements DistrictModule {
  this.water--;this.note('Watered bed '+b.id);this.target=undefined
  }else if(k==='weed'){act.weed(f,b.id);this.note('Weeds cleared')}
  else if(k==='sow'){
- if(!CROPS[id]||!host.wallet.spend(SEED.price,'Seed'))return this.note('Need Tk '+SEED.price)
+ if(!CROPS[id]||!(this.work.seeds>0?this.work.seeds--:host.wallet.spend(SEED.price,'Seed')))return this.note('Need Tk '+SEED.price)
  if(!act.sow(f,b.id,id)){host.wallet.add(SEED.price,'Unused seed');return}
  this.note(label(id)+' sown')
  }else return

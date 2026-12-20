@@ -15,7 +15,7 @@ export class Travel {
  traffic=0;other=[0,0,0];warn='';total=0
  constructor(public g:Game){}
  get riding(){return this.to>=0}
- get motor(){return false}
+ get motor(){return !!this.g.run.tools.van&&this.g.host.needs.get().fuel>0}
  save(){const {from,to,along,side,speed,bus,damage,auto,last}=this;return {from,to,along,side,speed,bus,damage,auto,last}}
  load(){
  const places=this.g.world.places
@@ -28,6 +28,8 @@ export class Travel {
  start(id:number,bus=false){
  const g=this.g
  if(g.place.id===id||this.riding)return
+ if(bus){const fare=Math.ceil((g.place.links.find(l=>l[0]===id)?.[1]||0)/100*CARE.busPer100M)
+ if(!g.host.wallet.spend(fare,'Bus fare')&& !g.run.job){g.note('Need Tk '+fare);return}}
  this.from=g.place.id;this.to=id;this.along=this.side=this.speed=0;this.last=-1;this.auto=true
  this.bus=bus?PACE.transferS:0;this.load()
  if(!this.total){this.to=-1;g.note('No route');return}
@@ -56,6 +58,7 @@ export class Travel {
  const axis=inp.axis('moveZ'),target=axis>.2?-2:axis<-.2?max:this.auto?max*.8:0
  this.speed+=(target-this.speed)*dt*(this.motor?.78:.58)
  this.side=Math.min(1.35,Math.max(-1.35,this.side+inp.axis('moveX')*dt*3))
+ if(this.motor)host.needs.set({fuel:Math.max(0,host.needs.get().fuel-Math.abs(this.speed)*dt*CARE.dieselPer100M/10000)})
  this.along=Math.min(this.total,Math.max(0,this.along+this.speed*dt));this.at(this.along,this.side,this.position)
  p.prevX=p.x;p.prevZ=p.z;p.x=this.position[0];p.z=this.position[1];p.wet=0;p.speed=Math.abs(this.speed);p.heading=this.position[2];p.phase+=dt*p.speed
  const gap=twists.includes('traffic')?RIDE.trafficM/2:RIDE.trafficM
@@ -79,6 +82,6 @@ export class Travel {
  return card('Khulna','<div class="row g12"><div class="atlas"><img class="px" src="'+host.assets.url('khulna/img/chart_2x.png')+'"><i style="left:'+this.g.p.x/51.2+'%;top:'+this.g.p.z/81.92+'%"></i></div><div class="col g6 stops">'+title(place.en)+place.links.map(([id,m])=>{
  const pl=world.places[id],ride=m<=LIMITS.maxDriveM
  return button('trip/'+id,pl.en,ride?'line':'teal',ride?'van':'truck')+body((ride?'Van':'Bus')+(pl.haatDays?' · '+pl.haatDays.map((d:number)=>['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][d]).join(' '):''),'mutp')
- }).join('')+'</div></div>'+button('guide/home','Find home','line')+button('guide/local','Nearest board','teal'))
+ }).join('')+'</div></div>'+button('guide/album','Firefly corner','line')+(place.ghat?button('guide/ghat',place.ghat.en,'line','anchor'):'')+button('guide/home','Find home','line')+button('guide/local','Nearest board','teal'))
  }
 }

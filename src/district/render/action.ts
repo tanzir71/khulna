@@ -44,9 +44,10 @@ export class Props {
  this.begin();this.storm.draw();this.view.g.work.round.draw(this)
  const {g,actor:a,w,joints:j}=this.view,t=g.travel,r=g.run,u=g.work,stage=u.stage,p=g.p
  const {x,z,y}=a.position
- const seat=t.riding&&!t.bus
+ const seat=t.riding&&!t.bus||g.river.boat
  j.lower_sit.visible=!!seat;j.lower_stand.visible=j.leg_l.visible=j.leg_r.visible=!seat
- if(seat){
+ g.river.draw(this)
+ if(seat&&!g.river.boat){
  this.put(t.motor?'nosimon':'van',x,Math.max(y,.6),z,p.heading,1.25)
  a.position.y+=.36;a.position.x+=Math.sin(p.heading)*.65;a.position.z+=Math.cos(p.heading)*.65;j.arm_l.rotation.x=j.arm_r.rotation.x=-.65
  if(t.traffic){const [tx,tz,angle]=t.other;this.put('easybike',tx,Math.max(w.height(tx,tz)+.3,.6),tz,angle+Math.PI,1.2)}

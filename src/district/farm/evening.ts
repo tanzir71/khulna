@@ -28,7 +28,7 @@ export class Evening {
  advance(n:number,away=false){
  const {farm:f,host,run}=this.g,season=host.clock.season?.()||f.season,old=f.day,m=f.minute
  if(season!==f.season)this.g.view.dirty=true
- for(const e of passTime(f,n,{season,safe:!this.danger||this.scared||away,nearCoop:true,away}))this.event(e)
+ for(const e of passTime(f,n,{season,rain:this.g.work.twists.includes("rain"),safe:!this.danger||this.scared||away,nearCoop:true,away}))this.event(e)
  run.day=run.stats.days=f.day;run.minute=f.minute
  if(old!==f.day||m<sunrise(f)&&f.minute>=sunrise(f)||m<=sunset(f)&&f.minute>sunset(f)){this.g.view.dirty=true;this.scared=false}
  }
@@ -47,12 +47,14 @@ export class Evening {
  }
  begin(){
  const g=this.g,f=g.farm,pl=g.place
- const corners=f.patches
- this.night=newNight({seed:g.seed+':'+f.day,corners,beds:f.beds,density:corners.map(c=>adults(f,c)),capacity:NIGHT.jar+toolAdds(g.run,'jar'),pattern:pl.jonaki.pattern,card:pl.jonaki.at,sessionS:620})
- this.key=pl.key
+ const here=pl.home&&this.atHome
+ const corners=here?f.patches:[{at:pl.jonaki.at,r:7,kind:pl.jonaki.pattern==='tree'?'tree':'field'}]
+ this.night=newNight({seed:g.seed+':'+f.day,corners,beds:here?f.beds:pl.field?.beds||[],density:here?f.patches.map(c=>adults(f,c)):9,capacity:NIGHT.jar+toolAdds(g.run,'jar'),pattern:pl.jonaki.pattern,card:pl.jonaki.at,sessionS:620})
+ this.night.redShade=!!g.run.tools.lamp;this.key=pl.key
  }
  tick(dt:number){
  const g=this.g,{p,farm:f,host,home:h}=g
+ if(g.travel.riding&&g.travel.motor&&this.night)for(const fly of this.night.flies)if(Math.hypot(fly.x-p.x,fly.z-p.z)<30)fly.dark=5
  if(this.flock&&g.bed&&f.ducks.out&&!g.bed.ducked)act.graze(f,[g.bed.id])
  this.warn=''
  if(this.danger&&!this.scared&&f.minute>sunset(f)&& (f.ducks.out||!f.hens.shut)){
@@ -65,7 +67,7 @@ export class Evening {
  else if(f.minute%60===20&&this.flash!==f.minute){this.kite=6;this.flash=f.minute}
  }else this.kite=0
  if(!this.open){this.night=undefined;this.lamp=false;return}
- if(!this.night&&this.atHome)this.begin()
+ if(!this.night||this.key!==g.place.key&&g.work.stage?.kind!=='jonaki')this.begin()
  const s=this.night
  if(!s)return
  this.sweep-=dt
@@ -75,12 +77,12 @@ export class Evening {
  const ev=stepNight(s,dt,{x:p.x,z:p.z,speed:p.speed,lamp:this.lamp,sweep,release:this.release,still:p.speed<.04})
  this.release=false
  if(sweep){this.sweep=NIGHT.sweepS;p.pose=.65}
- if(ev.caught){
+ if(ev.caught&&this.atHome){
  const bed=f.beds.filter(b=>b.crop&&!b.crop.gone).sort((a,b)=>p.distance(a.at)-p.distance(b.at))[0]
  if(bed)g.guide(bed.at,'R · Let go')
  }
  if(ev.released){
- if(this.key==="sahas")act.release(f,[p.x,p.z],ev.released-(s.tired-prior)*.5)
+ if(this.atHome&&this.key==="sahas")act.release(f,[p.x,p.z],ev.released-(s.tired-prior)*.5)
  g.score+=ev.released*SCORE.perFirefly;g.run.stats.flies+=ev.released;g.note(ev.released+' released');g.target=undefined
  }
  if(ev.card&&!g.run.cards.includes(this.key)){job.card(g.run,this.key);host.events.emit('card:new',{place:this.key,pattern:s.pattern});g.panel='card'}
@@ -113,7 +115,7 @@ export class Evening {
  case 'aerate':if(g.ghat){act.aerate(f);g.note('Fish breathing again')}else g.guide(h.pond.ghat,'Beat water');break
  case 'boil':{const result=act.boil(f);if(result){host.clock.advance?.(120);g.note(result.kg+' kg of gur');g.panel=''}break}
  case 'spray':if(g.bed&&pay(PRICE.bish,'Spray')){act.spray(f,g.bed.id);g.panel='';g.note('Sprayed · fewer lights next night')}else g.note('Need Tk '+PRICE.bish);break
- case 'corner':g.guide(f.patches[0].at,'Bamboo · stand still');g.today=false;break
+ case 'corner':g.guide(g.place.jonaki.at,'Card · stand still');g.today=false;break
  default:return false
  }
  return true

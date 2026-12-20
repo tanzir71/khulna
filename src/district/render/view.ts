@@ -50,7 +50,7 @@ export class View {
  const {p,world,farm,host}=this.g,x=Math.round(p.x/6)*6,z=Math.round(p.z/6)*6
  const width=Math.max(180,Math.ceil((this.view*(Math.min(3,innerWidth/innerHeight)+1)+64)/12)*12)
  try{
- const {scene,w}=await terrain(world,this.load,{x,z,width,farm,van:!this.g.travel.riding,trail:true,night:this.g.evening.dark,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
+ const {scene,w}=await terrain(world,this.load,{x,z,width,farm,tank:!!this.g.run.tools.tank,van:!this.g.travel.riding,trail:true,night:this.g.evening.dark,season:farm.season,mood:'day',floatLinear:host.renderer.extensions.has('OES_texture_float_linear')})
  if(this.land){this.scene.remove(this.land);release(this.land)}
  this.land=scene;this.scene.add(scene);this.w=w;this.focusX=x;this.focusZ=z
  this.lean()
@@ -75,13 +75,13 @@ export class View {
  }
  lighting(x:number,z:number){
  const f=this.g.farm,m=f.minute
- const mode=f.season==='winter'&&m>=sunrise(f)&&m<sunrise(f)+90?'fogm':this.g.work.breach.active?'storm':m<sunrise(f)-20||m>sunset(f)+20?'night':m<sunrise(f)+80?'dawn':m>sunset(f)-45?'dusk':'day'
+ const mode=this.g.work.twists.includes('fog')?'fogm':f.season==='winter'&&m>=sunrise(f)&&m<sunrise(f)+90?'fogm':this.g.work.breach.active?'storm':m<sunrise(f)-20||m>sunset(f)+20?'night':m<sunrise(f)+80?'dawn':m>sunset(f)-45?'dusk':'day'
  const M=MOOD[mode],L=this.sun,H=this.hemi
  H.color.set(M.sky);H.groundColor.set(M.ground);H.intensity=M.hemiI
  L.color.set(M.sun);L.intensity=M.sunI
  const texel=116/L.shadow.mapSize.x,cx=Math.round(x/texel)*texel,cz=Math.round(z/texel)*texel
  L.position.set(cx+M.dir[0]*160,M.dir[1]*160,cz+M.dir[2]*160);L.target.position.set(cx,0,cz)
- U.uFocus.value.set(x,0,z);U.uFogC.value.set(M.fog);U.uFog.value.set(this.view*1.7,this.view*3)
+ U.uFocus.value.set(x,0,z);U.uFogC.value.set(M.fog);if(mode==="fogm")U.uFog.value.set(16,40);else U.uFog.value.set(this.view*1.7,this.view*3)
  U.uTint.value.fromArray(M.tint);U.uTime.value=this.elapsed
  ;(this.scene.background as T.Color).set(M.fog)
  const u=this.land!.userData.water.uniforms
