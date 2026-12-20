@@ -52,7 +52,7 @@ export class Game implements DistrictModule {
  leave(){const [lon,lat]=this.world.geo.toLonLat(this.p.x,this.p.z);return {lon,lat}}
  dispose(){this.view.dispose();this.host.uiRoot.replaceChildren()}
  render(alpha:number){return this.view.draw(alpha)}
- zoom():number{if(this.travel.riding)return VIEW.roadM+Math.abs(this.travel.speed);if(this.work.breach.active)return VIEW.bedM;if(this.work.busy)return VIEW.climbM;if(this.work.near)return VIEW.workM;return this.panel==='bed'?VIEW.bedM:this.evening.dark?VIEW.nightM:VIEW.homeM}
+ zoom():number{if(this.travel.riding)return VIEW.roadM+Math.abs(this.travel.speed);if(this.work.round.active)return VIEW.seineM;if(this.work.breach.active)return VIEW.bedM;if(this.work.busy)return VIEW.climbM;if(this.work.near)return VIEW.workM;return this.panel==='bed'?VIEW.bedM:this.evening.dark?VIEW.nightM:VIEW.homeM}
  note(s:string){this.message=s;this.noticeS=3;this.nextUi=0}
  guide(p:Point,t:string){this.target=p;this.destination=t;this.panel='';this.nextUi=0}
  get ghat(){return this.p.distance(this.home.pond.ghat)<4}
@@ -82,7 +82,7 @@ export class Game implements DistrictModule {
  const energy=host.needs.get().energy
  if(!this.panel)host.needs.set({energy:Math.max(0,energy-dt/CARE.energyMin*(this.work.twists.includes('heat')?2:1))})
  if(this.travel.riding)this.travel.tick(dt)
- else if(!this.panel&&!this.work.busy)p.move(dt,this.view.w,input,!!this.evening.night,energy>0?1:.5,this.structures)
+ else if(!this.panel&&!this.work.busy&&!this.work.round.active)p.move(dt,this.view.w,input,!!this.evening.night,energy>0?1:.5,this.structures)
  else {p.prevX=p.x;p.prevZ=p.z;p.speed=0}
  this.find()
  for(const k of ['today','chart','act','second','pause','jobs','release','lamp','bell'])if(input.pressed(k))this.action(k)

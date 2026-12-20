@@ -111,6 +111,7 @@ export class Evening {
  case 'dusk':this.skip(false);break
  case 'sleep':if(this.sleep)this.skip(true);break
  case 'aerate':if(g.ghat){act.aerate(f);g.note('Fish breathing again')}else g.guide(h.pond.ghat,'Beat water');break
+ case 'boil':{const result=act.boil(f);if(result){host.clock.advance?.(120);g.note(result.kg+' kg of gur');g.panel=''}break}
  case 'spray':if(g.bed&&pay(PRICE.bish,'Spray')){act.spray(f,g.bed.id);g.panel='';g.note('Sprayed · fewer lights next night')}else g.note('Need Tk '+PRICE.bish);break
  case 'corner':g.guide(f.patches[0].at,'Bamboo · stand still');g.today=false;break
  default:return false
@@ -126,7 +127,7 @@ export class Evening {
  modal(){
  const {farm:f,panel,world}=this.g
  if(panel==='birds')return card('The yard',title(f.ducks.n+' ducks · '+f.hens.n+' hens')+button('eggs','Collect '+(f.ducks.waiting+f.hens.waiting+f.ducks.grass)+' eggs','mustard','egg')+button('ducks',f.ducks.out?'Pen the ducks':'Let the ducks out','line','duck')+button('coop',f.hens.shut?'Open coop':'Shut coop','line')+button('feed','Rice bran · Tk '+PRICE.kura,'line')+body('Space calls ducks through the beds.'))
- if(panel==='house')return card('Home',body('Sahas · '+time(f.minute))+(this.sleep?button('sleep','Sleep until dawn','mustard'):!this.open?button('dusk','Wait until dusk','mustard'):body('Sleep after 21:00'))+button('store','Store','line')+body(f.ducks.out?'Pen the ducks before midnight.':'The ducks are in.'))
+ if(panel==='house')return card('Home',body('Sahas · '+time(f.minute))+(this.sleep?button('sleep','Sleep until dawn','mustard'):!this.open?button('dusk','Wait until dusk','mustard'):body('Sleep after 21:00'))+(f.store.rosh?button('boil','Boil sap into gur','teal'):'')+button('store','Store','line')+body(f.ducks.out?'Pen the ducks before midnight.':'The ducks are in.'))
  if(panel==='report')return card('Morning',this.report.map(t=>body(t)).join(''))
  if(panel==='card')return card(world.place(this.key).en,'<img class="px" src="'+this.g.host.assets.url('khulna/img/card_'+this.key+'.png')+'">'+title('Firefly card · +500'))
  return ''

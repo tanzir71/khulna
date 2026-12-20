@@ -31,3 +31,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — Breach simulation with the tide, current, erosion, second crack, site-specific pit, gap, high road and gher. Crew chain, sacks, rain, rescues, score and report. Built and played in Chrome without console errors.
 - Changes — The crew joins as one group. The high-road rescue uses E at the flock. Water is a widening surface over the site.
 - Next — The seine, sorting fish and winter sap.
+
+## 5. The seine and the sap
+
+- Done — Ber jal simulation, crew call, lifting, timed small-fish return, winter pots and gur. Two starting seasons available. Built and walked in a winter run in Chrome without console errors.
+- Changes — Pull with E on a guided bank path and hold Shift to rush. Sorting keeps the large catch automatically. Hanging a covered pot includes the cut. The supplied model has the bamboo skirt attached.
+- Next — Four seasons, motor van, river travel, city and cards.

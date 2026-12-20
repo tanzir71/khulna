@@ -41,7 +41,7 @@ export class Props {
  for(const im of all){if(im.count>=160)continue;im.setMatrixAt(im.count++,d.matrix.clone().multiply(im.userData.basis));im.instanceMatrix.needsUpdate=true}
  }
  draw(){
- this.begin();this.storm.draw()
+ this.begin();this.storm.draw();this.view.g.work.round.draw(this)
  const {g,actor:a,w,joints:j}=this.view,t=g.travel,r=g.run,u=g.work,stage=u.stage,p=g.p
  const {x,z,y}=a.position
  const seat=t.riding&&!t.bus

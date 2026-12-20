@@ -48,7 +48,7 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  if(k==='new'){
  name='New run'
  content=body('A pond, a gher, eight ducks and six hens in Sahas.')+'<div class="row g12 choices">'+['woman','man'].map(w=>'<button data-action="who/'+w+'" class="p-'+(w===opts.who?'pick':'line')+' col g4"><img class="px" src="./khulna/img/person_farmer_'+w+'.png">'+body(w==='woman'?'Sari':'Lungi and gamchha')+'</button>').join('')+'</div>'+
- title('Monsoon · six days')+button('danger','Jackals and kites · '+(opts.danger?'On':'Off'),'line')+'<label class="row sp g8 t-title">Seed <input id="seed" maxlength="32" value="'+clean(opts.seed)+'"></label>'+
+ title('Season · six days')+'<div class="row g4">'+['monsoon','winter'].map(t=>button('season/'+t,label(t),opts.season===t?'pick':'line')).join('')+'</div>'+button('danger','Jackals and kites · '+(opts.danger?'On':'Off'),'line')+'<label class="row sp g8 t-title">Seed <input id="seed" maxlength="32" value="'+clean(opts.seed)+'"></label>'+
  (data?body('Starting a run replaces the current farm.','red'):'')+button('start','Start at Sahas','mustard','play')
  }else if(k==='pause'){
  name='Paused';content=button('continue','Continue','mustard','play')+button('export','Export save','line','download')+button('share','Share card','line','share')+button('quit','Save and return to title','line')
@@ -73,6 +73,7 @@ export function menu(s:Standalone,create:(opts:Options)=>DistrictModule){
  const [k,v]=key.split('/')
  if(k==='continue')return resume()
  if(k==='resume'||k==='start'){opts.seed=opts.seed.trim()||newSeed();void start(k==='resume');return}
+ if(k==='season'){opts.season=v as Season;return show('new')}
  if(k==='who'){opts.who=v;return show('new')}
  if(k==='danger'){opts.danger=!opts.danger;return show('new')}
  if(k==='quit'){save();location.reload();return}

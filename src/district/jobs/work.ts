@@ -8,9 +8,11 @@ import {jobTitle,jobLine,stageText,TWIST} from '../ui/text.en'
 import {button,title,body,label,card,barOnPaper} from '../ui/kit'
 import {CARE,LIMITS,TOOLS,PRICE,SEED,NIGHT} from '../tuning'
 import {BreachJob} from './breach'
-const enabled=['bandh','haat','van','dab','pond','hash','jonaki']
-const verbs:Record<string,string>={drive:'Ride',transfer:'Bus',gather:'Load',load:'Load',sell:'Sell',unload:'Unload',climb:'Climb',cast:'Cast',herd:'Herd',jonaki:'Lights',deliver:'Deliver',board:'Meet crew'}
+import {Round} from './round'
+const enabled=['ber','gachhi','bandh','haat','van','dab','pond','hash','jonaki']
+const verbs:Record<string,string>={pots:'Hang pot',sleep:'Sleep',collect:'Collect',boil:'Boil gur',drive:'Ride',transfer:'Bus',gather:'Load',load:'Load',sell:'Sell',unload:'Unload',climb:'Climb',cast:'Cast',herd:'Herd',jonaki:'Lights',deliver:'Deliver',board:'Meet crew'}
 export class Work {
+ round=new Round(this);kg=0;sap=0;pots:number[]=[]
  breach=new BreachJob(this);sacks=0;outcome=''
  offers:Job[]=[];cargo:Record<string,number>={};seeds=0;feed=0
  quality=1;holding=0;netTime=0;netSize=0;wait=0
@@ -23,9 +25,10 @@ export class Work {
  get busy(){return !!this.r.sim&&this.stage?.kind==='climb'}
  get twists(){return this.r.job?.twists||[]}
  get days(){return this.g.place.haatDays?.includes(this.g.farm.day%7)}
- save(){const {sacks,outcome,cargo,seeds,feed,quality,holding,wait}=this;return {sacks,outcome,cargo,seeds,feed,quality,holding,wait}}
+ save(){const {kg,sap,pots,sacks,outcome,cargo,seeds,feed,quality,holding,wait}=this;return {kg,sap,pots,sacks,outcome,cargo,seeds,feed,quality,holding,wait}}
  get point():Point{
  const s=this.stage!
+ if(s.kind==='pots'||s.kind==='collect')return this.round.palm
  if(s.kind==='drive'||s.kind==='transfer')return this.g.world.places[this.r.siteId].board
  if(s.kind==='climb')return this.site.grove.palms[s.p.palms[this.r.stageProgress]]
  if(s.kind==='herd'&&this.r.sim)return s.p.to
@@ -48,9 +51,9 @@ export class Work {
  const done=act.stageDone(r)==='done'
  this.holding=this.wait=0
  if(done){
- const {pay,score}=act.complete(r,{result:this.quality,sacks:this.sacks,kg:j.type==='pond'?j.kg:0,flies:j.type==='jonaki'?j.p.n:0})
+ const {pay,score}=act.complete(r,{result:this.quality,sacks:this.sacks,kg:j.type==='pond'?j.kg:this.kg,flies:j.type==='jonaki'?j.p.n:0})
  g.host.events.emit('job:done',{title:jobTitle(j),pay,score});g.note('+'+score+' · Tk '+pay);g.target=undefined;g.panel='';g.view.dirty=true
- }else if(this.breach.active)this.breach.begin();else this.guide()
+ }else if(this.stage?.kind==='sweep')this.round.start();else if(this.breach.active)this.breach.begin();else this.guide()
  g.host.events.emit('host:save')
  }
  fail(){
@@ -69,6 +72,7 @@ export class Work {
  if(!s)return
  r.jobClockS+=dt
  if(t.riding)return
+ if(this.round.active){this.round.tick(dt);return}
  if(this.breach.active){this.breach.tick(dt);return}
  if(this.busy){
  const c=r.sim
@@ -102,6 +106,8 @@ export class Work {
  }
  prompts(){
  const {g,stage:s}=this
+ if(this.round.active){g.a=s?.kind==='sort'?'Release':'Pull';g.b=s?.kind==='sort'?'Keep':'Call';return}
+ if(this.round.date)g.a='Pot'
  if(this.breach.active){g.a=this.breach.action;g.b='Tasks';return}
  if(g.travel.riding){g.a=g.travel.auto?'Coast':'Pedal';g.b='Step off';return}
  if(this.busy){g.a=this.r.sim.at==='crown'?'Rope':'Left';g.b=this.r.sim.at==='crown'?'Drop':'Right';return}
@@ -115,6 +121,7 @@ export class Work {
  if(!s)return
  const P=s.p,F=g.farm
  switch(s.kind){
+ case 'pots':case 'collect':case 'sleep':case 'boil':return this.round.sap()
  case 'drive':case 'transfer':g.travel.start(s.site,s.kind==='transfer');return
  case 'gather':{
  const missing=P.items.find((i:any)=>(F.store[i.k]||0)<i.n)
@@ -151,6 +158,7 @@ export class Work {
  if(k==='second'&&!t.bus)t.halt(false)
  return k!=='pause'
  }
+ if(this.round.active&&['act','second'].includes(k))return true
  if(this.breach.active){
  if(k==='act')return true
  if(k==='second'){g.panel=g.panel?'':'tasks';return true}
@@ -164,7 +172,7 @@ export class Work {
  }
  if(k==='release'&&g.panel==='jobs'){act.reroll(r);this.refresh();return true}
  if(k==='take'){const j=this.offers[+id];if(!j||r.job)return true
- this.sacks=0;act.take(r,j);this.quality=1;this.guide();host.events.emit('host:save');return true}
+ this.kg=this.sap=0;this.pots=[];this.sacks=0;act.take(r,j);this.quality=1;this.guide();host.events.emit('host:save');return true}
  if(k==='giveup'){this.fail();return true}
  if(k==='track'){this.guide();return true}
  if(k==='guide'&&id==='local'){g.guide(g.place.board,g.place.en+' board');return true}
@@ -181,6 +189,7 @@ export class Work {
  }
  if(k==='act'&&!g.panel){
  if(s&&this.near&&!(r.sim&&s.kind==='jonaki')){this.doStage();return true}
+ if(this.round.home())return true
  if(this.board&&!s)return this.handle('jobs','')
  if(this.market){g.panel='sell';return true}
  }
@@ -206,7 +215,7 @@ export class Work {
  const {g,r,stage:s}=this,t=g.travel,j=r.job
  if(!s&&!t.riding)return ''
  let prompt=s?stageText(s):'',sub=j?'Tk '+j.pay+' · '+(j.timeLimitS?Math.ceil(j.timeLimitS-r.jobClockS)+' s':jobTitle(j)):'',bar=''
- if(this.breach.active){const info=this.breach.info();prompt=info.prompt;sub=info.sub;bar=info.bar}
+ if(this.round.active||this.breach.active){const info=this.round.active?this.round.hint():this.breach.info();prompt=info.prompt;sub=info.sub;bar=info.bar}
  else if(t.riding){prompt=(t.bus?'Bus · ':'Van · ')+g.world.places[t.to].en;sub=t.bus?Math.ceil(t.bus)+' s':(t.warn||'A D steer · W pedal · S reverse · Space bell');bar=barOnPaper(t.along/t.total)}
  else if(s&&j){
  const c=r.sim
@@ -219,6 +228,7 @@ export class Work {
  modal(){
  const {g,r}=this,m=g.panel,tk=title('Tk '+g.host.wallet.money(),'teal')
  if(m==='tasks'&&this.breach.active)return this.breach.tasks()
+ if(m==='catch')return card('The catch',body(this.outcome))
  if(m==='outcome')return card('The tide turned',title(this.outcome)+body(this.sacks+' sacks laid'))
  if(m==='jobs')return card(g.place.en+' · Jobs',body('Good name · '+r.lives+' left')+this.offers.map((j,i)=>'<button data-action="take/'+i+'" class="offer col g4 p-'+(i?'line':'pick')+'">'+title(jobTitle(j)+' · Tk '+j.pay)+body(jobLine(j))+body((j.twists.map(t=>TWIST[t]).join(', ')||['Calm','Fair','Bold'][i])+' · about '+Math.ceil(j.expectedS/60)+' min','mutp')+'</button>').join('')+button('release','R · New offers','teal'))
  if(m==='job'&&r.job)return card(jobTitle(r.job),body(jobLine(r.job))+body(this.twists.map(t=>TWIST[t]).join(', '))+button('track','Show the way','mustard')+button('giveup','Give up'+(r.job.big||r.job.type==='haat'?' · lose a mark':''),'line'))
