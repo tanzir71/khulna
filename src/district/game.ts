@@ -52,7 +52,7 @@ export class Game implements DistrictModule {
  leave(){const [lon,lat]=this.world.geo.toLonLat(this.p.x,this.p.z);return {lon,lat}}
  dispose(){this.view.dispose();this.host.uiRoot.replaceChildren()}
  render(alpha:number){return this.view.draw(alpha)}
- zoom():number{if(this.travel.riding)return VIEW.roadM+Math.abs(this.travel.speed);if(this.work.busy)return VIEW.climbM;if(this.work.near)return VIEW.workM;return this.panel==='bed'?VIEW.bedM:this.evening.dark?VIEW.nightM:VIEW.homeM}
+ zoom():number{if(this.travel.riding)return VIEW.roadM+Math.abs(this.travel.speed);if(this.work.breach.active)return VIEW.bedM;if(this.work.busy)return VIEW.climbM;if(this.work.near)return VIEW.workM;return this.panel==='bed'?VIEW.bedM:this.evening.dark?VIEW.nightM:VIEW.homeM}
  note(s:string){this.message=s;this.noticeS=3;this.nextUi=0}
  guide(p:Point,t:string){this.target=p;this.destination=t;this.panel='';this.nextUi=0}
  get ghat(){return this.p.distance(this.home.pond.ghat)<4}
@@ -88,7 +88,7 @@ export class Game implements DistrictModule {
  for(const k of ['today','chart','act','second','pause','jobs','release','lamp','bell'])if(input.pressed(k))this.action(k)
  this.evening.tick(dt);this.work.tick(dt);this.view.tick(dt)
  this.nextUi-=dt
- if(this.nextUi<=0){this.hud.draw();this.nextUi=.15}
+ if(this.nextUi<=0){this.hud.draw();this.nextUi=this.work.busy||this.work.holding?.04:.15}
  }
  action(key:string):void{
  const {p,farm:f,home:h,bed:b,host}=this

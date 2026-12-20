@@ -7,9 +7,11 @@ import {cast,swing,leanIn,bringDown,stepClimb,newClimb,newFlock,stepFlock,flockH
 import {jobTitle,jobLine,stageText,TWIST} from '../ui/text.en'
 import {button,title,body,label,card,barOnPaper} from '../ui/kit'
 import {CARE,LIMITS,TOOLS,PRICE,SEED,NIGHT} from '../tuning'
-const enabled=['haat','van','dab','pond','hash','jonaki']
+import {BreachJob} from './breach'
+const enabled=['bandh','haat','van','dab','pond','hash','jonaki']
 const verbs:Record<string,string>={drive:'Ride',transfer:'Bus',gather:'Load',load:'Load',sell:'Sell',unload:'Unload',climb:'Climb',cast:'Cast',herd:'Herd',jonaki:'Lights',deliver:'Deliver',board:'Meet crew'}
 export class Work {
+ breach=new BreachJob(this);sacks=0;outcome=''
  offers:Job[]=[];cargo:Record<string,number>={};seeds=0;feed=0
  quality=1;holding=0;netTime=0;netSize=0;wait=0
  constructor(public g:Game){}
@@ -21,7 +23,7 @@ export class Work {
  get busy(){return !!this.r.sim&&this.stage?.kind==='climb'}
  get twists(){return this.r.job?.twists||[]}
  get days(){return this.g.place.haatDays?.includes(this.g.farm.day%7)}
- save(){const {cargo,seeds,feed,quality,holding,wait}=this;return {cargo,seeds,feed,quality,holding,wait}}
+ save(){const {sacks,outcome,cargo,seeds,feed,quality,holding,wait}=this;return {sacks,outcome,cargo,seeds,feed,quality,holding,wait}}
  get point():Point{
  const s=this.stage!
  if(s.kind==='drive'||s.kind==='transfer')return this.g.world.places[this.r.siteId].board
@@ -46,9 +48,9 @@ export class Work {
  const done=act.stageDone(r)==='done'
  this.holding=this.wait=0
  if(done){
- const {pay,score}=act.complete(r,{result:this.quality,kg:j.type==='pond'?j.kg:0,flies:j.type==='jonaki'?j.p.n:0})
+ const {pay,score}=act.complete(r,{result:this.quality,sacks:this.sacks,kg:j.type==='pond'?j.kg:0,flies:j.type==='jonaki'?j.p.n:0})
  g.host.events.emit('job:done',{title:jobTitle(j),pay,score});g.note('+'+score+' · Tk '+pay);g.target=undefined;g.panel='';g.view.dirty=true
- }else this.guide()
+ }else if(this.breach.active)this.breach.begin();else this.guide()
  g.host.events.emit('host:save')
  }
  fail(){
@@ -67,6 +69,7 @@ export class Work {
  if(!s)return
  r.jobClockS+=dt
  if(t.riding)return
+ if(this.breach.active){this.breach.tick(dt);return}
  if(this.busy){
  const c=r.sim
  if(this.wait>0){this.wait-=dt;if(this.wait<=0){r.sim=null;r.stageProgress++;if(r.stageProgress>=s.p.palms.length)this.next();else this.guide()}return}
@@ -99,6 +102,7 @@ export class Work {
  }
  prompts(){
  const {g,stage:s}=this
+ if(this.breach.active){g.a=this.breach.action;g.b='Tasks';return}
  if(g.travel.riding){g.a=g.travel.auto?'Coast':'Pedal';g.b='Step off';return}
  if(this.busy){g.a=this.r.sim.at==='crown'?'Rope':'Left';g.b=this.r.sim.at==='crown'?'Drop':'Right';return}
  if(this.near&&s&&!(s.kind==='jonaki'&&this.r.sim))g.a=verbs[s.kind]||s.kind
@@ -133,7 +137,7 @@ export class Work {
  g.evening.night=newNight({seed:r.seed+r.jobIndex,corners:pl.field.fireflies,beds:pl.field.beds,density:Math.max(10,Math.ceil(P.n/pl.field.fireflies.length)+4),pattern:P.pattern,twists:this.twists,capacity:NIGHT.jar+r.tools.jar*10,card:pl.jonaki.at,target:P.n})
  g.evening.key=pl.key;r.sim={active:true};return
  }
- case 'load':case 'unload':case 'deliver':break
+ case 'board':case 'load':case 'unload':case 'deliver':break
  default:return
  }
  this.next()
@@ -147,6 +151,11 @@ export class Work {
  if(k==='second'&&!t.bus)t.halt(false)
  return k!=='pause'
  }
+ if(this.breach.active){
+ if(k==='act')return true
+ if(k==='second'){g.panel=g.panel?'':'tasks';return true}
+ if(k==='rescue'){this.breach.guide(id);return true}
+ }
  if(k==='jobs'){
  if(r.job)g.panel='job'
  else if(!this.board){g.guide(g.place.board,g.place.en+' board');g.today=false}
@@ -155,7 +164,7 @@ export class Work {
  }
  if(k==='release'&&g.panel==='jobs'){act.reroll(r);this.refresh();return true}
  if(k==='take'){const j=this.offers[+id];if(!j||r.job)return true
- act.take(r,j);this.quality=1;this.guide();host.events.emit('host:save');return true}
+ this.sacks=0;act.take(r,j);this.quality=1;this.guide();host.events.emit('host:save');return true}
  if(k==='giveup'){this.fail();return true}
  if(k==='track'){this.guide();return true}
  if(k==='guide'&&id==='local'){g.guide(g.place.board,g.place.en+' board');return true}
@@ -197,7 +206,8 @@ export class Work {
  const {g,r,stage:s}=this,t=g.travel,j=r.job
  if(!s&&!t.riding)return ''
  let prompt=s?stageText(s):'',sub=j?'Tk '+j.pay+' · '+(j.timeLimitS?Math.ceil(j.timeLimitS-r.jobClockS)+' s':jobTitle(j)):'',bar=''
- if(t.riding){prompt=(t.bus?'Bus · ':'Van · ')+g.world.places[t.to].en;sub=t.bus?Math.ceil(t.bus)+' s':(t.warn||'A D steer · W pedal · S reverse · Space bell');bar=barOnPaper(t.along/t.total)}
+ if(this.breach.active){const info=this.breach.info();prompt=info.prompt;sub=info.sub;bar=info.bar}
+ else if(t.riding){prompt=(t.bus?'Bus · ':'Van · ')+g.world.places[t.to].en;sub=t.bus?Math.ceil(t.bus)+' s':(t.warn||'A D steer · W pedal · S reverse · Space bell');bar=barOnPaper(t.along/t.total)}
  else if(s&&j){
  const c=r.sim
  if(this.busy){prompt=c.at==='crown'?'E lower · F drop':(leanIn(c)?'Grip ':'Wait · ')+(c.hand==='l'?'A · Left':'D · Right');sub='Palm '+(r.stageProgress+1)+' of '+s.p.palms.length;bar=barOnPaper(c.y/c.top)}
@@ -208,6 +218,8 @@ export class Work {
  }
  modal(){
  const {g,r}=this,m=g.panel,tk=title('Tk '+g.host.wallet.money(),'teal')
+ if(m==='tasks'&&this.breach.active)return this.breach.tasks()
+ if(m==='outcome')return card('The tide turned',title(this.outcome)+body(this.sacks+' sacks laid'))
  if(m==='jobs')return card(g.place.en+' · Jobs',body('Good name · '+r.lives+' left')+this.offers.map((j,i)=>'<button data-action="take/'+i+'" class="offer col g4 p-'+(i?'line':'pick')+'">'+title(jobTitle(j)+' · Tk '+j.pay)+body(jobLine(j))+body((j.twists.map(t=>TWIST[t]).join(', ')||['Calm','Fair','Bold'][i])+' · about '+Math.ceil(j.expectedS/60)+' min','mutp')+'</button>').join('')+button('release','R · New offers','teal'))
  if(m==='job'&&r.job)return card(jobTitle(r.job),body(jobLine(r.job))+body(this.twists.map(t=>TWIST[t]).join(', '))+button('track','Show the way','mustard')+button('giveup','Give up'+(r.job.big||r.job.type==='haat'?' · lose a mark':''),'line'))
  if(m==='stall')return card('Tea stall',tk+button('buy/cha','Tea and snack · Tk 15','mustard')+button('buy/meal','Meal · Tk 60','line')+(this.market?button('sell','Haat','teal'):g.place.haat?button('guide/market','Find the haat','line'):'')+button('chart','Van and bus routes','line'))

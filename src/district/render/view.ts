@@ -75,7 +75,7 @@ export class View {
  }
  lighting(x:number,z:number){
  const f=this.g.farm,m=f.minute
- const mode=m<sunrise(f)-20||m>sunset(f)+20?'night':m<sunrise(f)+80?'dawn':m>sunset(f)-45?'dusk':'day'
+ const mode=this.g.work.breach.active?'storm':m<sunrise(f)-20||m>sunset(f)+20?'night':m<sunrise(f)+80?'dawn':m>sunset(f)-45?'dusk':'day'
  const M=MOOD[mode],L=this.sun,H=this.hemi
  H.color.set(M.sky);H.groundColor.set(M.ground);H.intensity=M.hemiI
  L.color.set(M.sun);L.intensity=M.sunI

@@ -25,3 +25,9 @@ Codex writes here after every milestone: done, changed from the plan, next.
 - Done — Seeded three-offer boards, six playable types, stage and skill saves, van and bus routes, near passes, stalls, energy, market sales, tools, supplies, run end. Built and walked to the first board in Chrome without console errors.
 - Changes — Van follows the supplied road centreline, with lateral steering, braking, reverse and a bell. Traffic uses scheduled passes. The chart lists destinations and market days. Board quantities and buyers follow the actual seed.
 - Next — The breach and its crew.
+
+## 4. The bandh is broken
+
+- Done — Breach simulation with the tide, current, erosion, second crack, site-specific pit, gap, high road and gher. Crew chain, sacks, rain, rescues, score and report. Built and played in Chrome without console errors.
+- Changes — The crew joins as one group. The high-road rescue uses E at the flock. Water is a widening surface over the site.
+- Next — The seine, sorting fish and winter sap.

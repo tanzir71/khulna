@@ -1,11 +1,13 @@
 import * as T from 'three'
 import type {View} from './view'
 import {propMat} from './look.js'
+import {Storm} from './storm'
 export class Props {
  pool=new Map<string,T.Group>();loading=new Set<string>()
  inst=new Map<string,T.InstancedMesh[]>()
  d=new T.Object3D()
- constructor(public view:View){}
+ storm:Storm
+ constructor(public view:View){this.storm=new Storm(this)}
  begin(){for(const o of this.pool.values())o.visible=false;for(const all of this.inst.values())for(const m of all)m.count=0}
  put(k:string,x:number,y:number,z:number,ry=0,s=1,id=k){
  let o=this.pool.get(id)
@@ -39,7 +41,7 @@ export class Props {
  for(const im of all){if(im.count>=160)continue;im.setMatrixAt(im.count++,d.matrix.clone().multiply(im.userData.basis));im.instanceMatrix.needsUpdate=true}
  }
  draw(){
- this.begin()
+ this.begin();this.storm.draw()
  const {g,actor:a,w,joints:j}=this.view,t=g.travel,r=g.run,u=g.work,stage=u.stage,p=g.p
  const {x,z,y}=a.position
  const seat=t.riding&&!t.bus

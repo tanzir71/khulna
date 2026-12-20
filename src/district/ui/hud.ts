@@ -17,7 +17,7 @@ export class Hud{
  return panel('ink',[6,10],'<header class="row sp">'+title('Today','must')+body('Day '+(f.day+1)+' · Tk '+host.wallet.money(),'mut')+button('today','×','slot')+'</header>'+
  (ready.length?item('sprout','guide/'+ready[0].id,ready.length+' ready to pick',label(ready[0].crop!.k)+' · '+ready[0].id):'')+
  item('water',dry?'guide/'+dry.id:'guide/pond',dry?'Dry beds':'Fill a kolshi',dry?'Water '+dry.id:'At the steps by the pond')+
- this.g.evening.list()+item('map','guide/board','Dumuria','Follow the lane from the gate')+
+ item('pin','jobs','Job board','At the village gate')+this.g.evening.list()+item('map','guide/board','Dumuria','Follow the lane from the gate')+
  '<div class="row g8">'+button('store','Store','teal')+button('chart','Chart')+button('guide/home','Home')+'</div>','col g6 chores')
  }
  modal(){
